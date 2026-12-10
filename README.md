@@ -38,9 +38,12 @@ python reproduce.py --jobs 8          # everything from the raw data (about 25 C
 4. train the nested controller, its ablations and the learned baselines
    (five seeds for the main comparison, three for ablations and generalization);
 5. calibrate the tariff level of every learned policy on training days;
-6. evaluate all methods on 50 held-out 2024 days;
+6. evaluate all methods on 50 held-out 2024 days (scenarios S1-S8, including
+   rooftop PV with forecast error, and a 141-bus feeder with four times the
+   aggregators and fleet, on which the trained policies run without retraining);
 7. record the 60-s operating profile of one representative test day, fixed by
-   rule (`scripts/day_profile.py`; each run must reproduce its stored evaluation);
+   rule (`scripts/day_profile.py`; each run must reproduce its stored evaluation),
+   and the power flows used per Level-3 activation (`scripts/l3_iterations.py`);
 8. write every table, figure and number of the paper to `paper/generated/`
    (a figure in which any text overlaps another text, a line or a box is
    refused), compile `paper/main.pdf` and check it (`scripts/check_paper.py`).
@@ -67,8 +70,8 @@ training episodes, three evaluation days).
 |---|---|
 | `reproduce.py` | One-command reproduction of the paper |
 | `configs/base.yaml` | Every parameter of the study |
-| `src/nflev/grid/` | IEEE 33- and 69-bus feeders (MATPOWER data) and radial AC power flow, validated against pandapower |
-| `src/nflev/data/` | Day-ahead prices, household loads and charging sessions |
+| `src/nflev/grid/` | IEEE 33- and 69-bus feeders and a 141-bus feeder (MATPOWER data) and radial AC power flow, validated against pandapower |
+| `src/nflev/data/` | Day-ahead prices, household loads, PV capacity factors and charging sessions |
 | `src/nflev/env/` | Quasi-static simulation at 60 s: driver acceptance model, Level-3 reactive correction, feasible allocation, planning prior |
 | `src/nflev/training/` | Nested controller and training loop |
 | `src/nflev/agents/` | PPO, DDPG, PPO-Lagrangian and CPO |
@@ -85,8 +88,11 @@ All data are public and are downloaded automatically:
 
 * Netherlands day-ahead prices from the ENTSO-E Transparency Platform and
   Pecan Street residential load profiles, as distributed with `ev2gym==2.0.0`;
+* hourly PV capacity factors for the Netherlands (Renewables.ninja), from the
+  same package (scenario S8 only);
 * ACN-Data charging sessions (Caltech, JPL), as distributed with `sustaingym==0.1.7`;
-* IEEE 33- and 69-bus feeders from MATPOWER (`data/networks/`, see `SOURCE.md`).
+* IEEE 33- and 69-bus feeders and the 141-bus feeder of Khodr et al. from MATPOWER
+  (`data/networks/`, see `SOURCE.md`).
 
 Household load data were provided by Pecan Street Inc. (Dataport).
 

@@ -1,15 +1,15 @@
-\begin{tabular}{@{}lrrrrrr@{}}
+\begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
-Method & \multicolumn{2}{c}{S6} & \multicolumn{4}{c}{S7} \\
-\cmidrule(lr){2-3}\cmidrule(lr){4-7}
- & Viol. & $V^{\min}$ & Viol. & Curt. & Unmet & SQ \\
+Method & \multicolumn{2}{c}{S6} & \multicolumn{4}{c}{S7} & \multicolumn{2}{c}{S8} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}\cmidrule(lr){8-9}
+ & Viol. & $V^{\min}$ & Viol. & Curt. & Unmet & SQ & Cost & Viol. \\
 \midrule
-Uncoord. & 3.80 & 0.951 & 9.00 & 0 & 6 & 1.000 \\
-TOU & 4.32 & 0.937 & 10.62 & 0 & 402 & 0.968 \\
-Uncoord.+L3 & 0.00 & 0.958 & 0.35 & 492 & 15 & 0.999 \\
-TOU+L3 & 0.00 & 0.951 & 0.17 & 682 & 561 & 0.955 \\
-Price-aware+L3 & 0.00 & 0.962 & 0.16 & 139 & 106 & 0.991 \\
-LP-OPF$^\ast$+L3 & 0.00 & 0.963 & 0.00 & 0 & 98 & 0.992 \\
-Nested & 0.00 & 0.966 & 0.01 & 46 & 38 & 0.997 \\
+Uncoord. & 3.80 & 0.951 & 9.00 & 0 & 6 & 1.000 & 931.4 & 3.67 \\
+TOU & 4.32 & 0.937 & 10.62 & 0 & 402 & 0.968 & 697.7 & 4.30 \\
+Uncoord.+L3 & 0.00 & 0.958 & 0.35 & 492 & 15 & 0.999 & 931.4 & 0.00 \\
+TOU+L3 & 0.00 & 0.951 & 0.17 & 682 & 561 & 0.955 & 697.1 & 0.00 \\
+Price-aware+L3 & 0.00 & 0.962 & 0.16 & 139 & 106 & 0.991 & 619.8 & 0.00 \\
+LP-OPF$^\ast$+L3 & 0.00 & 0.963 & 0.00 & 0 & 98 & 0.992 & 611.9 & 0.00 \\
+Nested & 0.00 & 0.966 & 0.01 & 46 & 38 & 0.997 & 644.9 & 0.00 \\
 \bottomrule
 \end{tabular}

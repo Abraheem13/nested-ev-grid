@@ -42,7 +42,8 @@ def main():
     ap.add_argument("--bracket", type=float, default=0.10, help="largest |offset| searched (EUR/kWh)")
     ap.add_argument("--config", default=str(ROOT / "configs" / "base.yaml"))
     a = ap.parse_args()
-    cfg = yaml.safe_load(open(a.config))
+    from nflev.config import for_network
+    cfg = for_network(yaml.safe_load(open(a.config)), a.network)
     from nflev.env.charging_env import ChargingEnv
     from nflev.env.episode import make_episode
     from nflev.eval.methods import build

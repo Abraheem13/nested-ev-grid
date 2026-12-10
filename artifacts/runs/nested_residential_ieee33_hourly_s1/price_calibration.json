@@ -1,0 +1,9 @@
+{
+  "price_offset": -0.037500000000000006,
+  "retail_uncalibrated": 0.23192220434465255,
+  "retail_calibrated": 0.199537664433901,
+  "lambda_ref": 0.2,
+  "days": 10,
+  "split": "train",
+  "seed": 500000
+}

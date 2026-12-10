@@ -8,5 +8,10 @@
     "base_load_scale": 0.75,
     "no_ev_min_voltage_pu": 0.9555217493338155,
     "peak_load_mw": 3.2720637709563616
+  },
+  "bus141": {
+    "base_load_scale": 0.93,
+    "no_ev_min_voltage_pu": 0.9552295737538782,
+    "peak_load_mw": 12.746543397858538
   }
 }

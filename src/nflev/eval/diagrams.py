@@ -66,7 +66,7 @@ def fig_architecture(out: pathlib.Path) -> None:
     gap = (xc + bw + 0.10 + xe - 0.10) / 2                # middle of the gap between the two boundaries
     pr = _rect(ax, 0.02, 1.24, 0.84, bh, "day-ahead\nprices")
     pl = _rect(ax, 0.02, 0.67, 0.84, bh, "planning\nprior $u^{0}_{k}$", spacing=1.45)
-    l1 = _rect(ax, xc, 1.24, bw, bh, "Level 1: price corridor\n(PPO, hourly)")
+    l1 = _rect(ax, xc, 1.24, bw, bh, "Level 1: price corridor\n(PPO, 60 min)")
     l2 = _rect(ax, xc, 0.67, bw, bh, "Level 2: residual dispatch\n(shared DDPG, 15 min)")
     l3 = _rect(ax, xc, 0.10, bw, bh, "Level 3: reactive correction\n(non-learned, 60 s)")
     dr = _rect(ax, xe, 1.24, bw - 0.12, bh, "drivers accept or\ndecline $p_k$ (2)")
@@ -150,7 +150,7 @@ def fig_pipeline(cfg: dict, out: pathlib.Path, n_seeds: int, n_aux: int) -> None
         if lab:
             _label(ax, a["cx"] + 0.05, (a["b"] + b["t"]) / 2, lab, fs=FS - 0.8)
     _boundary(ax, x - 0.1, 0.05, w + 0.2, ys[0] + h - 0.05 + 0.05, "", where="below")
-    ax.text(x - 0.16, (0.05 + ys[0] + h) / 2, "one command: reproduce.py", rotation=90, ha="right", va="center",
+    ax.text(x - 0.16, (0.05 + ys[0] + h) / 2, "automated end to end (reproduce.py)", rotation=90, ha="right", va="center",
             fontsize=FS, color=GREY)
     save_checked(fig, out / "fig_pipeline.pdf")
     import matplotlib.pyplot as plt

@@ -15,20 +15,30 @@ allocation, not from learning.% claim: plan_less_unmet_than_pa_S7
 it is costlier at both penetration levels tested (S3 and
 S5).% claim: abl_abl_no_prior_costlier_S3
 % claim: abl_abl_no_prior_costlier_S5
-\ The nested design is therefore not a way to beat optimization on cost but a
-way to keep learned components where they help while planning and physics
-handle the rest. We state this plainly because it is the finding most likely
-to be misread: the value of the controller lies in keeping the floor at every
-penetration tested, in its small spread over training seeds and in its
+\ The nested design is therefore not a way to beat optimization on cost. The
+reason is structural. When departures and needs are known, charging each
+vehicle in its own cheapest intervals is already close to the cost optimum:
+the heuristic is within \GGapPaLpSThree\% of the perfect-foresight LP-OPF at
+S3,% claim: pa_within_two_pct_of_lp_S3
+\ so little cost remains for a learned policy to recover. The nested
+controller, in turn, pays for two properties that the heuristic lacks: it
+dispatches an aggregate set point by laxity rather than by each vehicle's
+cheapest intervals,% claim: decomp_price_aware_L3_cheaper_than_plan_S3
+\ and it sets prices that some drivers decline.% claim: abl_abl_no_behavior_cheaper_S3
+\ The design is instead a way to keep learned components where they help
+while planning and physics handle the rest. We state this plainly because it
+is the finding most likely to be misread: the value of the controller lies in
+keeping the lower voltage limit at every penetration tested, in its small spread over training seeds and in its
 behavior under stress, not in a lower energy bill than the heuristic.
 
 Level~3 is corrective control on the simulated quasi-static state, not an a
-priori guarantee: it restores the floor whenever the chargers' reactive
-headroom suffices and otherwise sheds EV power. Three points qualify it.
+priori guarantee: it restores the lower voltage limit whenever the chargers'
+reactive headroom suffices; otherwise, it sheds EV power. Three conditions
+limit the scope of this statement.
 First, the inverter rating sets the voltage margin
 (Sections~\ref{sec:res-stress} and~\ref{sec:res-abl}). Second, we assume, as in~\cite{leemput2015},
 that a charger supplies reactive power at any active power, including zero.
-Third, the floor is applied at the medium-voltage (\SI{12.66}{kV}) buses;
+Third, the lower voltage limit is applied at the medium-voltage (\SI{12.66}{kV}) buses;
 service-transformer and secondary drops, switching transients and sub-cycle
 dynamics are outside the scope, as in any quasi-static study.
 
@@ -36,10 +46,30 @@ The remaining assumptions bound the generality of the results.
 \emph{Information:} the plan, the learned agents and the heuristic know each
 plugged-in vehicle's departure and need, as in managed-charging programs where
 drivers enter them~\cite{lee2019acn}, but not future arrivals.
-\emph{Network:} the feeders are balanced, radial and single-phase equivalent;
-unbalance can change the sensitivities the correction uses.
+\emph{Network:} the feeders are radial and balanced. The IEEE benchmarks
+describe three-phase feeders with equally loaded phases, so their per-phase
+equivalent, which we solve, is exact for them. Real residential feeders are
+unbalanced, because single-phase chargers and households load the three
+phases unequally. On such a feeder the voltage of each phase responds
+differently to a reactive power injection, so the sensitivity that Level~3
+measures and the correction itself would have to be computed per phase.
+\emph{Renewable generation:} PV is represented by one scenario with a
+national profile and a stylized forecast error; wind and storage are not
+modeled.
 \emph{Behavior:} the acceptance model~\eqref{eq:fishbein} is stylized; the
 voltage layer does not depend on it, the value of price signals does.
 \emph{Data:} the residential fleet is synthetic; loads (United States) and
 prices (Netherlands) come from different systems; training and test days share
 the base-load profile; market change is tested only through 2019.
+
+\emph{Scalability.} The test systems are small. Three properties let the
+design extend to larger ones: Level~3 needs only voltage measurements and
+power-flow solutions, whose cost grows linearly with the number of buses of a
+radial feeder; the shared Level-2 actor serves any number of aggregators
+without new parameters or retraining; and no level solves an optimization
+problem over all vehicles. The \GLargeBuses-bus experiment, with
+\GLargeFactorWord{} times the aggregators and vehicles and the policies trained on
+the 33-bus feeder, is consistent with these properties: no violations% claim: large_nested_zero_viol
+\ and an unchanged cost ranking,% claim: large_nested_between_pa_and_unc
+\ whereas the LP-OPF became too slow to run on all days. Systems with several
+feeders, with one instance of Level~3 per feeder, remain to be tested.

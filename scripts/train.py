@@ -32,7 +32,8 @@ def main():
     ap.add_argument("--config", default=str(ROOT / "configs" / "base.yaml"))
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
-    cfg = yaml.safe_load(open(a.config))
+    from nflev.config import for_network
+    cfg = for_network(yaml.safe_load(open(a.config)), a.network)
     out = pathlib.Path(a.out)
     if a.method == "nested":
         from nflev.training.trainer import train_nested

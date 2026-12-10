@@ -1,9 +1,13 @@
-We presented a nested EV charging controller with hourly pricing, 15-min
+We presented a nested EV charging controller with 60-min pricing, 15-min
 plan-residual dispatch and 60-s reactive voltage correction. On two IEEE
-feeders with real price, load and session data, it kept the voltage floor
-without base-load deviation, up to \GPenSFive\% penetration on the
-33-bus feeder and at \GPenSThree\% in the other settings,% claim: nested_zero_viol_nominal
+feeders with real price, load and session data, it kept every bus at or above
+the lower voltage limit without base-load deviation, up to \GPenSFive\%
+penetration on the 33-bus feeder and at \GPenSThree\% in the other
+settings,% claim: nested_zero_viol_nominal
 % claim: general_nested_zero_viol
+\ including rooftop PV generation with forecast error% claim: pv_nested_zero_viol
+\ and, without retraining, a 141-bus feeder with \GLargeFactorWord{} times the
+aggregators and vehicles,% claim: large_nested_zero_viol
 \ and was the cheapest learned controller.% claim: nested_cheapest_learned_main
 \ A price-aware heuristic remained cheaper at nominal load,% claim: pa_cheaper_than_nested_all_main
 \ and a perfect-foresight LP-OPF cheaper still.% claim: lp_cheapest_S3
@@ -24,7 +28,7 @@ starts from a sound plan and grid stress binds.
 
 Several directions follow from the limitations stated above. The feeder model
 should be extended to unbalanced three-phase networks with service
-transformers and secondary circuits, where the voltage floor is usually
+transformers and secondary circuits, where the lower voltage limit is usually
 binding first and where phase unbalance changes the sensitivities that
 Level~3 measures. The information assumption should be relaxed by learning
 under uncertain departures and needs, for instance from driver-entered

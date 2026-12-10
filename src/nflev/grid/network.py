@@ -1,11 +1,11 @@
 """Radial distribution feeders built from the MATPOWER case files in data/networks.
 
-Both feeders are radial once the open tie switches (MATPOWER branch status 0)
+All feeders are radial once the open tie switches (MATPOWER branch status 0)
 are removed. `RadialNetwork` holds everything the power-flow solver and the
 environment need as plain numpy arrays, in per unit on (base_mva, base_kv).
 
 Assumed ratings (not part of the MATPOWER data, used only for the Level-1
-loading features): every line has an ampacity of `LINE_AMPACITY_KA` and the
+loading features): every line has an ampacity of `LINE_AMPACITY_KA[name]` and the
 substation transformer is rated `SUBSTATION_MVA[name]`. Neither limit binds in
 any experiment; both are documented as assumptions in the paper.
 """
@@ -19,9 +19,10 @@ import numpy as np
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 NETWORK_DIR = ROOT / "data" / "networks"
-CASE_FILES = {"ieee33": "case33bw.m", "ieee69": "case69.m"}
-LINE_AMPACITY_KA = 0.4
-SUBSTATION_MVA = {"ieee33": 8.0, "ieee69": 8.0}
+CASE_FILES = {"ieee33": "case33bw.m", "ieee69": "case69.m", "bus141": "case141.m"}
+LOAD_KVA_PF = {"bus141": 0.85}       # case141 gives loads in kVA at this power factor (see the case file)
+LINE_AMPACITY_KA = {"ieee33": 0.4, "ieee69": 0.4, "bus141": 1.0}
+SUBSTATION_MVA = {"ieee33": 8.0, "ieee69": 8.0, "bus141": 20.0}
 
 
 @dataclass
@@ -120,7 +121,11 @@ def load_network(name: str) -> RadialNetwork:
                 order.append(v)
     if len(order) != n:
         raise ValueError(f"{name}: network is not connected")
+    p_load, q_load = bus[:, 2] / 1000.0, bus[:, 3] / 1000.0
+    if name in LOAD_KVA_PF:                      # apparent power at a fixed power factor -> P and Q
+        pf = LOAD_KVA_PF[name]
+        p_load, q_load = p_load * pf, p_load * np.sqrt(1.0 - pf ** 2)
     return RadialNetwork(name=name, base_mva=base_mva, base_kv=base_kv, n_bus=n,
                          parent=parent, z_branch=zb,
-                         p_load_mw=bus[:, 2] / 1000.0, q_load_mvar=bus[:, 3] / 1000.0,
+                         p_load_mw=p_load, q_load_mvar=q_load,
                          order=np.array(order), depth=depth)

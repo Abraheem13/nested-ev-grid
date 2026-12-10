@@ -1,0 +1,12 @@
+{
+  "method": "nested",
+  "fleet": "residential",
+  "network": "ieee33",
+  "seed": 0,
+  "ablation": "hourly",
+  "episodes": null,
+  "config": "/home/user/nested-ev-grid/configs/base.yaml",
+  "out": "artifacts/runs/nested_residential_ieee33_hourly_s0",
+  "final_stage": 5,
+  "wall_s": 592.0558309555054
+}

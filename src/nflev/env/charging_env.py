@@ -58,6 +58,7 @@ class ChargingEnv:
         self.prior_mode = cfg["level2"].get("prior", "none")
         self.price_offset = 0.0         # tariff calibration of a learned policy (set by the policy)
         self.trace = None               # list -> one record per 60-s step (scripts/day_profile.py)
+        self.l3_log = None              # list -> one record per Level-3 activation (scripts/l3_iterations.py)
 
     # ================================================================ reset
     def reset(self, spec: EpisodeSpec) -> None:
@@ -86,7 +87,7 @@ class ChargingEnv:
         self.applied_u = np.zeros(self.n_agg)
         self.accept_rate = 0.7
         self.m = dict(cost=0.0, drawn_kwh=0.0, curtailed_kwh=0.0, viol_steps=0, q_steps=0,
-                      vmin=np.inf, peak_ev_kw=0.0, peak_feeder_mw=0.0, exhausted=False,
+                      vmin=np.inf, vmax=0.0, peak_ev_kw=0.0, peak_feeder_mw=0.0, exhausted=False,
                       unmet_kwh=0.0, q_kvarh=0.0, pf_solves=0, revenue=0.0)
         self.p_nom = self.net.p_load_mw * self.scale
         self.q_nom = self.net.q_load_mvar * self.scale
@@ -94,8 +95,10 @@ class ChargingEnv:
         self._prior_cache = (-1, None)
         self._plan_cache = (-1, {})
         self.price_offset = 0.0
+        self.pv = spec.pv_actual        # PV output as a fraction of the scaled nominal load (None: no PV)
         self._update_connections(0.0)
-        self.last_res = self.pf.solve(self.p_nom * spec.load_actual[0], self.q_nom * spec.load_actual[0],
+        pv0 = 0.0 if self.pv is None else self.pv[0]
+        self.last_res = self.pf.solve(self.p_nom * (spec.load_actual[0] - pv0), self.q_nom * spec.load_actual[0],
                                       warm=False)
 
     # ============================================================== helpers
@@ -209,6 +212,8 @@ class ChargingEnv:
             mult = load[min(self.t_step, len(load) - 1)]
             p_bus = self.p_nom * mult
             q_bus = self.q_nom * mult
+            if self.pv is not None:                            # distributed PV at unity power factor
+                p_bus = p_bus - self.p_nom * self.pv[min(self.t_step, len(self.pv) - 1)]
             np.add.at(p_bus, self.agg_bus, ev_kw / 1000.0)
             res = self.pf.solve(p_bus, q_bus)
             self.m["pf_solves"] += 1
@@ -225,6 +230,10 @@ class ChargingEnv:
                     self.m["q_steps"] += 1
                     self.m["q_kvarh"] += float(qr.q_kvar.sum()) * self.dt_h
                 self.m["exhausted"] |= qr.exhausted
+                if self.l3_log is not None and qr.activated:
+                    self.l3_log.append({"iterations": int(qr.iterations), "curtailed": bool(qr.shed_frac.any()),
+                                        "exhausted": bool(qr.exhausted),
+                                        "restored": bool(qr.vmin_post >= self.qctl.v_target)})
             eff_rate = drawn * (1.0 - shed[self.agg])
             self.delivered += eff_rate * self.eff * self.dt_h
             price = self.lmp(t) / 1000.0                       # EUR/kWh
@@ -243,6 +252,7 @@ class ChargingEnv:
             info["viol_steps"] += int(viol)
             info["vmin"] = min(info["vmin"], res.vmin)
             self.m["vmin"] = min(self.m["vmin"], res.vmin)
+            self.m["vmax"] = max(self.m["vmax"], float(res.vm.max()))
             self.m["peak_ev_kw"] = max(self.m["peak_ev_kw"], float(eff_rate.sum()))
             self.m["peak_feeder_mw"] = max(self.m["peak_feeder_mw"], res.s_sub_mva.real)
             if self.trace is not None:
@@ -373,4 +383,5 @@ class ChargingEnv:
             "peak_feeder_mw": m["peak_feeder_mw"],
             "pf_solves": m["pf_solves"],
             "day": str(self.spec.day.date()),
+            "max_voltage_pu": m["vmax"],
         }

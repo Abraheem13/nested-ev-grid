@@ -9,7 +9,7 @@ At every dispatch interval it solves, over the rest of the horizon,
        V0_n(s) + sum_k S_{n,k}(s) P_k(s) >= V_min + delta  for all buses n (linearised AC voltage)
 
 with perfect foresight of prices and of every vehicle's arrival, departure and
-need, and the *forecast* (nominal) base load. V0 and S are the no-EV voltages
+need, and the *forecast* (nominal) base load (and PV output, where present). V0 and S are the no-EV voltages
 and finite-difference sensitivities of the full AC power flow at the forecast
 operating point of each interval. Only the first interval of the plan is
 applied; the problem is re-solved at the next interval with updated states
@@ -37,8 +37,10 @@ class LPOPF(Policy):
         self.sens = np.zeros((self.n_tau, env.net.n_bus, env.n_agg))
         for s in range(self.n_tau):
             m = env.spec.load_forecast[min(s, len(env.spec.load_forecast) - 1)]
+            pv = 0.0 if env.spec.pv_forecast is None else \
+                env.spec.pv_forecast[min(s, len(env.spec.pv_forecast) - 1)]     # forecast PV (scenarios with PV)
             self.v0[s], self.sens[s] = env.pf.voltage_sensitivity(
-                env.p_nom * m, env.q_nom * m, env.agg_bus)
+                env.p_nom * (m - pv), env.q_nom * m, env.agg_bus)
         self.solves = 0
         self.slack_kwh = 0.0
 

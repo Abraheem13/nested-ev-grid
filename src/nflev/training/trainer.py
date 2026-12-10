@@ -15,7 +15,8 @@ construction). Level 3 (non-parametric) is part of the environment.
 
 Ablations: none | no_l1 | flat_timescale | no_behavior | no_l3 | no_curriculum |
            no_guard | proportional (proportional disaggregation) | llf (least-laxity-first disaggregation) |
-           no_prior (direct set point, no planning prior)
+           no_prior (direct set point, no planning prior) |
+           hourly (one timescale only: dispatch at the pricing interval, no Level 3)
 """
 from __future__ import annotations
 
@@ -35,7 +36,8 @@ from .common import (Curriculum, HourAccumulator, RetailMultiplier, TrainLog, Tr
                      noise_schedule, voltage_penalty)
 
 ABLATIONS = ("none", "no_l1", "flat_timescale", "no_behavior", "no_l3", "no_curriculum",
-             "no_guard", "proportional", "no_prior", "llf")
+             "no_guard", "proportional", "no_prior", "llf", "hourly")
+NO_L3 = ("no_l3", "hourly")          # ablations trained and evaluated without Level 3
 
 
 def ablated_cfg(cfg: dict, ablation: str) -> dict:
@@ -48,6 +50,8 @@ def ablated_cfg(cfg: dict, ablation: str) -> dict:
         c["level2"]["disaggregation"] = "llf"
     if ablation == "no_prior":
         c["level2"]["prior"] = "none"
+    if ablation == "hourly":                    # Level 2 decides at the Level-1 rate
+        c["simulation"]["dispatch_interval_s"] = c["simulation"]["pricing_interval_s"]
     return c
 
 
@@ -76,8 +80,8 @@ class NestedController:
 
     def l2_input(self, env, k: int) -> np.ndarray:
         o = env.l2_obs(k)
-        if self.shared:
-            o = np.concatenate([o, np.eye(self.n_agg, dtype=np.float32)[k]])
+        if self.shared:      # with more aggregators than at training time, identities repeat (k mod n)
+            o = np.concatenate([o, np.eye(self.n_agg, dtype=np.float32)[k % self.n_agg]])
         return o
 
     def to_u(self, env, k: int, a: float) -> float:
@@ -113,7 +117,7 @@ class NestedController:
         if self.interval % self.l1_period(env) == 0:
             self.l1_act(env)
         for k in range(env.n_agg):
-            a = self.l2[k].act(self.l2_input(env, k), self.explore)
+            a = self.l2[k % self.n_agg].act(self.l2_input(env, k), self.explore)
             env.set_aggregate(k, self.to_u(env, k, a[0]), a[1])
         self.interval += 1
 
@@ -139,7 +143,7 @@ def train_nested(cfg: dict, fleet: str, network: str, seed: int, ablation: str,
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
     episodes = episodes or cfg["training"]["episodes"]
-    env = ChargingEnv(cfg, network, q_control=(ablation != "no_l3"))
+    env = ChargingEnv(cfg, network, q_control=(ablation not in NO_L3))
     ctl = NestedController(cfg, env.n_agg, seed, ablation)
     ctl.explore = True
     cur = Curriculum(cfg, enabled=(ablation != "no_curriculum"))
@@ -184,7 +188,7 @@ def train_nested(cfg: dict, fleet: str, network: str, seed: int, ablation: str,
             info = env.run_interval()
             acc.add(info)
             r = aggregator_rewards(cfg, env, info, mult.w)
-            if ablation == "no_l3":
+            if ablation in NO_L3:
                 r = r + voltage_penalty(env, info)
             for k in range(env.n_agg):
                 applied = np.array([ctl.from_u(priors[k], info["applied_u"][k]), acts[k][1]], np.float32)
@@ -228,7 +232,10 @@ def load_nested(path: pathlib.Path, cfg: dict) -> NestedController:
     c["level2"]["residual_scale"] = sd.get("residual_scale", 1.0)
     if "disaggregation" in sd:                  # evaluate with the allocation the policy was trained with
         c["level2"]["disaggregation"] = sd["disaggregation"]
-    ctl = NestedController(c, cfg["aggregators"]["n"], 0, sd["ablation"])
+    n_agg = cfg["aggregators"]["n"]
+    if c["level2"]["shared"]:                   # the shared actor fixes the identity one-hot at training time;
+        n_agg = sd["l2"][0]["actor"]["0.weight"].shape[1] - L2_OBS_DIM   # a larger system reuses it (k mod n)
+    ctl = NestedController(c, n_agg, 0, sd["ablation"])
     ctl.load_state_dict(sd)
     ctl.explore = False
     return ctl

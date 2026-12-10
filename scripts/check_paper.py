@@ -121,9 +121,9 @@ def check(tex_path: pathlib.Path = PAPER / "main.tex") -> list[str]:
 
     # hand-typed numbers in result-bearing text
     allowed = re.compile(
-        r"^(?:S[1-7]|[0-9]{4}|[1-9]|1[0-9]|2[0-4]|33|69|50|60|95|99\.5|0\.95|0\.955|1\.03|"
+        r"^(?:S[1-8]|[0-9]{4}|[1-9]|1[0-9]|2[0-4]|33|69|50|60|95|99\.5|0\.95|0\.955|1\.03|"
         r"10[,{}\\ ]*000|15|12|300|500|600|0\.001|0\.0005|0\.002|11|S|"
-        r"120|180|240|360|100|20|0\.12|0\.20|0\.30|0\.40|0\.05|25|30|45)$")
+        r"120|180|240|360|100|20|0\.12|0\.20|0\.30|0\.40|0\.05|25|30|45|141|1\.05|12\.47)$")
     body = re.sub(r"\\begin\{(table\*?|figure\*?|equation|align)\}.*?\\end\{\1\}", " ", tex, flags=re.S)
     parts = {"abstract": section(body, r"\begin{abstract}", [r"\end{abstract}"]),
              "results": section(body, r"\section{Results}", [r"\section{Discussion}"]),

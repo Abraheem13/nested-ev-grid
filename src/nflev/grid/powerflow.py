@@ -70,7 +70,7 @@ class RadialPowerFlow:
     def line_margin(self, res: PFResult) -> float:
         """1 - max line loading (fraction of the assumed ampacity)."""
         i_ka = np.abs(res.i_branch_pu) * self.net.i_base_ka
-        return float(1.0 - i_ka.max() / LINE_AMPACITY_KA)
+        return float(1.0 - i_ka.max() / LINE_AMPACITY_KA[self.net.name])
 
     def substation_loading(self, res: PFResult) -> float:
         return float(abs(res.s_sub_mva) / SUBSTATION_MVA[self.net.name])

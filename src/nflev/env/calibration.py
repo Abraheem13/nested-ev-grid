@@ -52,7 +52,7 @@ def base_load_scale(cfg: dict, network: str) -> float:
 
 def write_report(cfg: dict, path: pathlib.Path) -> dict:
     out = {}
-    for name in ("ieee33", "ieee69"):
+    for name in ("ieee33", "ieee69", "bus141"):
         s = base_load_scale(cfg, name)
         net = load_network(name)
         pf = RadialPowerFlow(net, v0=cfg["network"]["substation_vm_pu"])

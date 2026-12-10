@@ -12,6 +12,7 @@ Every stage is resumable: a job whose output already exists is skipped
     artifacts/runs/<run>/model.pt, train_log.csv   trained policies
     artifacts/eval/<job>.csv                       one row per evaluation episode
     artifacts/profiles/*.csv                       60-s operating profile of one representative day
+    artifacts/l3_iterations.json                   power flows used per Level-3 activation
     artifacts/provenance.json                      git commit, config hash, versions
     paper/generated/                               tables (*.tex), numbers.tex, figures (*.pdf)
     paper/main.pdf                                 if a LaTeX engine is installed
@@ -36,7 +37,10 @@ PY = sys.executable
 SEEDS = [0, 1, 2, 3, 4]          # main comparison (nested and learned baselines)
 N_AUX_SEEDS = 3                  # ablations and generalization use the first three
 ABLATIONS = ["no_prior", "no_l1", "flat_timescale", "no_behavior", "no_l3", "no_curriculum", "no_guard",
-             "proportional"]
+             "proportional", "hourly"]
+NO_L3_ABL = ("no_l3", "hourly")  # trained and evaluated without Level 3 ("hourly": one 60-min timescale only)
+LARGE_NET = "bus141"             # scalability study (configs/base.yaml: larger_system); the policies trained
+                                 # on the 33-bus feeder are applied there without retraining
 LEARNED_BASELINES = ["flat_ddpg", "ppo_lag", "cpo", "hrl"]
 RULES = ["uncoordinated", "tou", "price_aware", "lp_opf"]
 MAIN_SCEN = ["S1", "S2", "S3", "S4", "S5"]
@@ -78,7 +82,7 @@ def calib_jobs(seeds, episodes):
         out = sentinel.parent
         arg = dict(zip(cmd[2::2], cmd[3::2]))
         method = arg["--method"]
-        if method == "nested" and arg["--ablation"] == "no_l3":
+        if method == "nested" and arg["--ablation"] in NO_L3_ABL:
             method = "nested-noL3"                     # evaluated without Level 3
         c = [PY, "scripts/calibrate.py", "--method", method, "--checkpoint", str(out / "model.pt"),
              "--fleet", arg["--fleet"], "--network", arg["--network"]]
@@ -90,7 +94,7 @@ def eval_jobs(seeds, episodes):
     jobs = []
 
     def add(method, scenario, fleet="residential", network="ieee33", split="test", ckpt=None,
-            seed=-1, variant="main", overrides=()):
+            seed=-1, variant="main", overrides=(), episodes_override=None):
         tag = f"{variant}__{method}__{scenario}__{fleet}__{network}__{split}__s{seed}"
         out = ART / "eval" / f"{tag}.csv"
         cmd = [PY, "scripts/evaluate.py", "--method", method, "--scenario", scenario, "--fleet", fleet,
@@ -98,8 +102,8 @@ def eval_jobs(seeds, episodes):
                "--variant", variant, "--out", str(out)]
         if ckpt:
             cmd += ["--checkpoint", str(ckpt)]
-        if episodes:
-            cmd += ["--episodes", str(episodes)]
+        if episodes_override or episodes:
+            cmd += ["--episodes", str(min(episodes_override or episodes, episodes or episodes_override))]
         if overrides:
             cmd += ["--override", *overrides]
         jobs.append((tag, cmd, out))
@@ -117,7 +121,12 @@ def eval_jobs(seeds, episodes):
                 ck = run_dir(m, "residential", "ieee33", "none", s) / "model.pt"
                 add(m, sc, ckpt=ck, seed=s)
                 add(m + "+L3", sc, ckpt=ck, seed=s)
-    for sc in ("S3", "S4"):                                    # base load alone (reference)
+    for r in RULES:                                            # rooftop PV with forecast error
+        add(r, "S8")
+        add(r + "+L3", "S8")
+    for s in seeds:
+        add("nested", "S8", ckpt=nested_ckpt(s), seed=s)
+    for sc in ("S3", "S4", "S8"):                              # base load alone (reference)
         add("noev", sc, variant="reference")
     for sc in ("S3", "S7"):                                    # what the learned levels add
         add("plan+L3", sc, variant="decomp")
@@ -129,7 +138,7 @@ def eval_jobs(seeds, episodes):
         add("nested-noL3", "S3", ckpt=nested_ckpt(s), seed=s, variant="ablation")
         for ab in ABLATIONS:
             for sc in ("S3", "S5"):
-                add("nested-noL3" if ab == "no_l3" else "nested", sc,
+                add("nested-noL3" if ab in NO_L3_ABL else "nested", sc,
                     ckpt=nested_ckpt(s, ablation=ab), seed=s, variant=f"abl_{ab}")
     for fleet, network in (("residential", "ieee69"), ("acn_caltech", "ieee33"), ("acn_jpl", "ieee33")):
         for r in RULES:
@@ -137,6 +146,14 @@ def eval_jobs(seeds, episodes):
             add(r + "+L3", "S3", fleet, network, variant="general")
         for s in aux:
             add("nested", "S3", fleet, network, ckpt=nested_ckpt(s, fleet, network), seed=s, variant="general")
+    for r in RULES:                                            # larger feeder, 4x aggregators and fleet
+        if r == "lp_opf":                                      # one LP-OPF day takes minutes here: timed on
+            add("lp_opf+L3", "S3", network=LARGE_NET, variant="timing", episodes_override=3)   # three days only
+            continue
+        add(r, "S3", network=LARGE_NET, variant="general")
+        add(r + "+L3", "S3", network=LARGE_NET, variant="general")
+    for s in seeds:                                            # 33-bus policies, no retraining
+        add("nested", "S3", network=LARGE_NET, ckpt=nested_ckpt(s), seed=s, variant="general")
     add("uncoordinated", "S3", split="alt", variant="regime")  # pre-crisis price regime (2019)
     for r in RULES:
         add(r + "+L3", "S3", split="alt", variant="regime")
@@ -247,6 +264,9 @@ def main():
         if not a.quick and (a.force or not (ART / "profiles" / "S3__nested.csv").exists()):
             print("== operating profile of a representative day (scripts/day_profile.py)", flush=True)
             subprocess.run([PY, "scripts/day_profile.py"], cwd=ROOT, check=True)
+        if not a.quick and (a.force or not (ART / "l3_iterations.json").exists()):
+            print("== Level-3 iteration statistics (scripts/l3_iterations.py)", flush=True)
+            subprocess.run([PY, "scripts/l3_iterations.py"], cwd=ROOT, check=True)
         (ART / "provenance.json").write_text(json.dumps(provenance(), indent=2))
     from nflev.eval.analysis import build_all
     build_all(ART, ART / "generated" if a.quick else ROOT / "paper" / "generated")

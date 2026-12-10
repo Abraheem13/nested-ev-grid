@@ -62,17 +62,27 @@ def boot_ci(x: np.ndarray, rng: np.random.Generator) -> tuple[float, float, floa
     return m, float(np.percentile(bm, 2.5)), float(np.percentile(bm, 97.5))
 
 
+def _added_later(k: tuple) -> bool:
+    """Groups added after the first version of the study (PV scenario, 60-min
+    ablation, larger feeder). They are bootstrapped after all other groups, so
+    the random stream, and with it every earlier interval, is unchanged."""
+    variant, _, scenario, _, network, _ = k
+    return scenario == "S8" or variant in ("abl_hourly", "timing") or network == "bus141"
+
+
 def summarise(d: pd.DataFrame) -> pd.DataFrame:
     rng = np.random.default_rng(0)
-    rows = []
-    for k, g in d.groupby(["variant", "method", "scenario", "fleet", "network", "split"]):
-        r = dict(zip(["variant", "method", "scenario", "fleet", "network", "split"], k), n=len(g))
+    keys = ["variant", "method", "scenario", "fleet", "network", "split"]
+    groups = list(d.groupby(keys))
+    done = {}
+    for k, g in sorted(groups, key=lambda kg: _added_later(kg[0])):      # stable: original order first
+        r = dict(zip(keys, k), n=len(g))
         for m in METRICS:
             r[m], r[m + "_lo"], r[m + "_hi"] = boot_ci(g[m].values, rng)
         for m in EXTRA:
             r[m] = float(g[m].mean())
-        rows.append(r)
-    return pd.DataFrame(rows)
+        done[k] = r
+    return pd.DataFrame([done[k] for k, _ in groups])
 
 
 def seed_spread(df: pd.DataFrame) -> pd.DataFrame:
@@ -237,6 +247,7 @@ def table_stats(t_cost, t_sq, path):
 ABL_LABELS = {"abl_base": "Complete framework", "abl_no_prior": "No planning prior",
               "abl_no_l1": "No Level 1", "abl_flat_timescale": "Single timescale",
               "abl_no_behavior": "No behavior model", "abl_no_l3": "No Level 3 (trained)",
+              "abl_hourly": "60-min pricing and dispatch only",
               "ablation": "Level 3 removed at test", "abl_no_curriculum": "No curriculum",
               "abl_no_guard": "No deadline guard", "abl_proportional": "Proportional allocation",
               "abl_llf": "Least-laxity-first allocation"}
@@ -249,7 +260,7 @@ def table_ablation(s, scenarios, path):
     for v, lab in ABL_LABELS.items():
         cells, any_row = [], False
         for sc in scenarios:
-            m = "nested-noL3" if v in ("abl_no_l3", "ablation") else "nested"
+            m = "nested-noL3" if v in ("abl_no_l3", "abl_hourly", "ablation") else "nested"
             r = row(s, v, m, sc)
             if r is None:
                 cells += ["--"] * 3
@@ -266,7 +277,8 @@ GENERAL = [("main", "residential", "ieee33", "test", "33-bus, residential"),
            ("general", "residential", "ieee69", "test", "69-bus, residential"),
            ("general", "acn_caltech", "ieee33", "test", "33-bus, ACN Caltech"),
            ("general", "acn_jpl", "ieee33", "test", "33-bus, ACN JPL"),
-           ("regime", "residential", "ieee33", "alt", "33-bus, 2019 days")]
+           ("regime", "residential", "ieee33", "alt", "33-bus, 2019 days"),
+           ("general", "residential", "bus141", "test", r"141-bus, 960 EVs$^\dagger$")]
 
 
 def table_general(s, path):
@@ -292,15 +304,20 @@ def table_general(s, path):
 
 def table_stress(s, path):
     methods = ["uncoordinated", "tou", "uncoordinated+L3", "tou+L3", "price_aware+L3", "lp_opf+L3", "nested"]
-    lines = [r"\begin{tabular}{@{}lrrrrrr@{}}", r"\toprule",
-             r"Method & \multicolumn{2}{c}{S6} & \multicolumn{4}{c}{S7} \\",
-             r"\cmidrule(lr){2-3}\cmidrule(lr){4-7}",
-             r" & Viol. & $V^{\min}$ & Viol. & Curt. & Unmet & SQ \\", r"\midrule"]
+    pv = row(s, "main", "nested", "S8") is not None
+    lines = [r"\begin{tabular}{@{}lrrrrrr" + ("rr" if pv else "") + "@{}}", r"\toprule",
+             r"Method & \multicolumn{2}{c}{S6} & \multicolumn{4}{c}{S7}"
+             + (r" & \multicolumn{2}{c}{S8}" if pv else "") + r" \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-7}" + (r"\cmidrule(lr){8-9}" if pv else ""),
+             r" & Viol. & $V^{\min}$ & Viol. & Curt. & Unmet & SQ" + (" & Cost & Viol." if pv else "") + r" \\",
+             r"\midrule"]
     for m in methods:
-        a, b = row(s, "main", m, "S6"), row(s, "main", m, "S7")
+        a, b, c = row(s, "main", m, "S6"), row(s, "main", m, "S7"), row(s, "main", m, "S8")
         cells = (["--"] * 2 if a is None else [fmt(a["violation_rate_pct"], 2), fmt(a["min_voltage_pu"], 3)]) + \
                 (["--"] * 4 if b is None else [fmt(b["violation_rate_pct"], 2), fmt(b["curtailed_kwh"], 0),
                                               fmt(b["unmet_kwh"], 0), fmt(b["service_quality"], 3)])
+        if pv:
+            cells += ["--"] * 2 if c is None else [fmt(c["cost_eur"], 1), fmt(c["violation_rate_pct"], 2)]
         lines.append(short_label(m) + " & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     path.write_text("\n".join(lines) + "\n")
@@ -330,8 +347,9 @@ def table_setup(cfg, calib, path):
     yrs = lambda k: ", ".join(str(y) for y in d[k])  # noqa: E731
     n = lambda mu, sd: f"$\\mathcal{{N}}({mu:g}, {sd:g}^2)$"  # noqa: E731
     sc = {k: c["base_load_scale"] for k, c in calib.items()}
+    ls = cfg.get("larger_system")
     rows = [
-        ("Feeders", "IEEE 33-/69-bus, 12.66\\,kV, $V_0={:g}$\\,p.u., floor {:g}\\,p.u.".format(
+        ("Feeders", "IEEE 33-/69-bus, 12.66\\,kV, $V_0={:g}$\\,p.u., lower voltage limit {:g}\\,p.u.".format(
             cfg["network"]["substation_vm_pu"], v["v_min"])),
         ("Aggregators", "buses {} (33-bus), {} (69-bus); {:g}\\,kW each; {} households".format(
             ", ".join(map(str, ag["buses"]["ieee33"])), ", ".join(map(str, ag["buses"]["ieee69"])),
@@ -348,6 +366,9 @@ def table_setup(cfg, calib, path):
         ("Charger", f"{rp['charger_p_max_kw']:g}\\,kW, $\\eta$ {rp['charger_efficiency']:g}, $S_i$ {rp['s_rated_kva']:g}\\,kVA"),
         ("Acceptance", f"$\\lambda^{{\\mathrm{{ref}}}}$ \\euro{bh['lambda_ref']:.2f}/kWh, $w^{{\\mathrm{{c}}}}_i$ "
                        f"{n(*bh['w_cost'])}, $w^{{\\mathrm{{n}}}}_i$ {n(*bh['w_norm'])}, $b_i$ {n(*bh['bias'])}"),
+        *([("Larger system", "141-bus feeder, 12.47\\,kV, scale {}; {} aggregators at end buses, {:g}\\,kW each; "
+            "{} households".format(fmt(sc["bus141"], 2), ls["aggregators"]["n"], ag["transformer_cap_kw"],
+                                   ls["aggregators"]["households"]))] if ls and "bus141" in sc else []),
         ("Timing", "power flow {:g}\\,s, dispatch {:g}\\,min, pricing {:g}\\,h; day from {:02d}:00; "
                    "look-ahead {}\\,h".format(sim["resolution_s"], sim["dispatch_interval_s"] / 60,
                                               sim["pricing_interval_s"] / 3600, EPISODE_START_HOUR["residential"],
@@ -362,7 +383,7 @@ def table_setup(cfg, calib, path):
 
 SCEN_TEXT = {"S1": "nominal", "S2": "nominal", "S3": "nominal (main case)", "S5": "nominal",
              "S4": r"base load $\pm$15\% hourly", "S6": "no charging 19:00--20:00",
-             "S7": r"inverter rating $\times$0.5"}
+             "S7": r"inverter rating $\times$0.5", "S8": r"rooftop PV, 30\% forecast error"}
 
 
 def table_scen_def(cfg, path):
@@ -837,7 +858,7 @@ def numbers(s, d, t_cost, t_sq, compute_df, art, out, cfg, raw=None, spread=None
         for v in ABL_LABELS:
             if v == "abl_base":
                 continue
-            m = "nested-noL3" if v in ("abl_no_l3", "ablation") else "nested"
+            m = "nested-noL3" if v in ("abl_no_l3", "abl_hourly", "ablation") else "nested"
             r = get(m, sc, v)
             if r is None:
                 continue
@@ -882,7 +903,7 @@ def numbers(s, d, t_cost, t_sq, compute_df, art, out, cfg, raw=None, spread=None
             continue
         gen_ok_v &= g["nested"]["violation_rate_pct"] == 0.0
         gen_between &= g["price_aware+L3"]["cost_eur"] < g["nested"]["cost_eur"] < g["uncoordinated"]["cost_eur"]
-        key = name.replace(",", "").replace("-", " ")
+        key = name.replace(r"$^\dagger$", "").replace(",", "").replace("-", " ")
         N.add(f"gen saving nested unc {key}", 100 * (1 - g["nested"]["cost_eur"] / g["uncoordinated"]["cost_eur"]), 1)
         N.add(f"gen gap nested pa {key}", 100 * (g["nested"]["cost_eur"] / g["price_aware+L3"]["cost_eur"] - 1), 1)
         N.add(f"gen sq pa {key}", g["price_aware+L3"]["service_quality"], 3)
@@ -976,7 +997,7 @@ def numbers(s, d, t_cost, t_sq, compute_df, art, out, cfg, raw=None, spread=None
             for v in ABL_LABELS:
                 if v == "abl_base":
                     continue
-                m = "nested-noL3" if v in ("abl_no_l3", "ablation") else "nested"
+                m = "nested-noL3" if v in ("abl_no_l3", "abl_hourly", "ablation") else "nested"
                 a = tr[(tr.variant == v) & (tr.method == m) & (tr.scenario == sc)].groupby("train_seed").cost_eur.mean()
                 if a.empty:
                     continue
@@ -1106,10 +1127,139 @@ def numbers(s, d, t_cost, t_sq, compute_df, art, out, cfg, raw=None, spread=None
         N.add("pf overhead nested S3", over["nested"], 1, rnd="up")
         N.add("pf overhead max S3", max(over.values()), 1, rnd="up")
         C.add("tou_l3_most_pf_S3", max(over, key=over.get) == "tou+L3")
+    new_numbers(s, d, art, cfg, raw, N, C, get)
     profile_numbers(load_profiles(art), N, C)
     N.write(out / "numbers.tex")
     C.write(out / "claims.json")
     return N
+
+
+def new_numbers(s, d, art, cfg, raw, N, C, get):
+    """Numbers and claims of the revision: violation minutes, aggregator connection points,
+    the PV scenario (S8), the 60-min-only ablation, the larger feeder and the Level-3
+    iteration statistics."""
+    from ..grid.network import load_network
+    steps = 24 * 3600 // cfg["simulation"]["resolution_s"]
+    N.add("steps per day", steps, 0)
+    unc3 = get("uncoordinated", "S3")
+    if unc3 is not None:
+        N.add("unc viol minutes S3", unc3["violation_rate_pct"] / 100 * steps * cfg["simulation"]["resolution_s"] / 60, 0)
+    # electrical distance of the aggregator buses (path impedance from the substation)
+    for net_name, short in (("ieee33", "ieee33"), ("ieee69", "ieee69")):
+        net = load_network(net_name)
+        zb = net.base_kv ** 2 / net.base_mva
+        zp = np.abs(np.diag(net.z_path())) * zb
+        ab = np.asarray(cfg["aggregators"]["buses"][net_name], int) - 1
+        za = zp[ab - 1]
+        N.add(f"zpath agg min {short}", float(za.min()), 1)
+        N.add(f"zpath agg max {short}", float(za.max()), 1)
+        N.add(f"zpath feeder max {short}", float(zp.max()), 1)
+        C.add(f"agg_buses_span_impedance_{short}", za.min() < 0.25 * zp.max() and za.max() > 0.7 * zp.max(),
+              f"{[round(float(x), 2) for x in za]} of max {zp.max():.2f} ohm")
+    ag = cfg["aggregators"]
+    n3 = cfg["evaluation"]["scenarios"]["S3"]["n_ev"]
+    N.add("largest agg full power S3", max(ag["shares"]) / sum(ag["shares"]) * n3 * cfg["reactive_power"]["charger_p_max_kw"], 0)
+    C.add("transformer_limit_binds_largest_agg",
+          max(ag["shares"]) / sum(ag["shares"]) * n3 * cfg["reactive_power"]["charger_p_max_kw"] > ag["transformer_cap_kw"])
+    pa3, lp3 = get("price_aware+L3", "S3"), get("lp_opf+L3", "S3")
+    if pa3 is not None and lp3 is not None:
+        g = 100 * (pa3["cost_eur"] / lp3["cost_eur"] - 1)
+        N.add("gap pa lp S3", g, 1)
+        C.add("pa_within_two_pct_of_lp_S3", 0 < g < 2.0, f"{g:.2f}")
+    # rooftop PV with forecast error (S8)
+    pv_cfg = cfg["evaluation"]["scenarios"].get("S8", {})
+    if pv_cfg:
+        N.add("pv share pct", 100 * pv_cfg["pv_share"], 0)
+        N.add("pv error pct", 100 * pv_cfg["pv_error_sigma"], 0)
+        N.add("pv noise pct", 100 * pv_cfg["pv_noise_sigma"], 0)
+    nst8, unc8, pa8, lp8 = (get(m, "S8") for m in ("nested", "uncoordinated", "price_aware+L3", "lp_opf+L3"))
+    if nst8 is not None and unc8 is not None and pa8 is not None:
+        N.add("saving nested unc S8", 100 * (1 - nst8["cost_eur"] / unc8["cost_eur"]), 1)
+        N.add("gap nested pa S8", 100 * (nst8["cost_eur"] / pa8["cost_eur"] - 1), 1)
+        C.add("pv_unc_violates", unc8["violation_rate_pct"] > 0, f"{unc8['violation_rate_pct']:.3f}")
+        C.add("pv_nested_zero_viol", nst8["violation_rate_pct"] == 0.0, f"{nst8['violation_rate_pct']:.4f}")
+        rules8 = {m: get(m, "S8") for m in ("uncoordinated+L3", "tou+L3", "price_aware+L3", "lp_opf+L3")}
+        C.add("pv_l3_zero_viol_rules", all(r is not None and r["violation_rate_pct"] == 0.0 for r in rules8.values()),
+              json.dumps({m: None if r is None else round(float(r["violation_rate_pct"]), 4) for m, r in rules8.items()}))
+        C.add("pv_nested_between_pa_and_unc", pa8["cost_eur"] < nst8["cost_eur"] < unc8["cost_eur"])
+        ne8 = get("noev", "S8", "reference")
+        if ne8 is not None:
+            C.add("pv_noev_zero_viol", ne8["violation_rate_pct"] == 0.0)
+        if raw is not None and "max_voltage_pu" in raw:
+            vmax = raw[(raw.scenario == "S8") & (raw.variant.isin(["main", "reference"]))].max_voltage_pu.max()
+            N.add("pv vmax", float(vmax), 3, rnd="up")
+            C.add("pv_no_overvoltage", vmax <= 1.05, f"{vmax:.4f}")
+        unc3v = get("uncoordinated", "S3")
+        C.add("pv_unc_viol_close_to_S3", abs(unc8["violation_rate_pct"] - unc3v["violation_rate_pct"]) < 0.5,
+              f"{unc8['violation_rate_pct']:.2f} vs {unc3v['violation_rate_pct']:.2f}")
+    # timescale ablation: pricing and dispatch every 60 min, no 60-s level
+    for sc in ("S3", "S5"):
+        hr, base, n3l = get("nested-noL3", sc, "abl_hourly"), get("nested", sc, "abl_base"), get("nested-noL3", sc, "abl_no_l3")
+        if hr is not None and base is not None:
+            C.add(f"abl_hourly_violates_{sc}", hr["violation_rate_pct"] > 0, f"{hr['violation_rate_pct']:.3f}")
+            if n3l is not None:
+                C.add(f"abl_hourly_more_viol_than_no_l3_{sc}", hr["violation_rate_pct"] > n3l["violation_rate_pct"],
+                      f"{hr['violation_rate_pct']:.3f} vs {n3l['violation_rate_pct']:.3f}")
+            C.add(f"abl_hourly_lower_sq_{sc}", hr["service_quality"] < base["service_quality"],
+                  f"{hr['service_quality']:.4f} vs {base['service_quality']:.4f}")
+    # larger feeder (33-bus policies, no retraining)
+    big = {m: row(s, "general", m, "S3", "residential", "bus141", "test")
+           for m in ("uncoordinated", "uncoordinated+L3", "tou+L3", "price_aware+L3", "nested")}
+    ls = cfg.get("larger_system")
+    if ls and all(v is not None for v in big.values()):
+        f = ls["fleet_factor"]
+        N.add("large agg", ls["aggregators"]["n"], 0)
+        N.add("large households", ls["aggregators"]["households"], 0)
+        N.add("large evs", cfg["evaluation"]["scenarios"]["S3"]["n_ev"] * f, 0)
+        N.add("large factor", f, 0)
+        N.add("large factor word", ["zero", "one", "two", "three", "four", "five", "six"][f], 0)
+        N.add("large buses", load_network("bus141").n_bus, 0)
+        N.add("large saving nested unc", 100 * (1 - big["nested"]["cost_eur"] / big["uncoordinated"]["cost_eur"]), 1)
+        N.add("large gap nested pa", 100 * (big["nested"]["cost_eur"] / big["price_aware+L3"]["cost_eur"] - 1), 1)
+        N.add("large unc viol", big["uncoordinated"]["violation_rate_pct"], 2)
+        C.add("large_unc_violates", big["uncoordinated"]["violation_rate_pct"] > 0)
+        C.add("large_nested_zero_viol", big["nested"]["violation_rate_pct"] == 0.0,
+              f"{big['nested']['violation_rate_pct']:.4f}")
+        C.add("large_l3_zero_viol_rules", all(big[m]["violation_rate_pct"] == 0.0
+                                              for m in ("uncoordinated+L3", "tou+L3", "price_aware+L3")))
+        C.add("large_nested_between_pa_and_unc",
+              big["price_aware+L3"]["cost_eur"] < big["nested"]["cost_eur"] < big["uncoordinated"]["cost_eur"])
+        N.add("large nested sq", big["nested"]["service_quality"], 3)
+        if raw is not None:
+            w = lambda m, net, v: raw[(raw.method == m) & (raw.network == net) & (raw.scenario == "S3")  # noqa: E731
+                                      & (raw.variant == v) & (raw.fleet == "residential") & (raw.split == "test")].wall_s
+            n33, n141 = w("nested", "ieee33", "main"), w("nested", "bus141", "general")
+            l33, l141 = w("lp_opf+L3", "ieee33", "main"), w("lp_opf+L3", "bus141", "timing")
+            if len(n33) and len(n141):
+                N.add("day seconds nested ieee33", float(n33.mean()), 1)
+                N.add("day seconds nested bus141", float(n141.mean()), 1)
+            if len(l33) and len(l141):
+                N.add("day seconds lp ieee33", float(l33.mean()), 0)
+                N.add("day minutes lp bus141", float(l141.mean()) / 60, 0)
+                N.add("lp timing days bus141", int(len(l141)), 0)
+                C.add("large_lp_ten_times_slower", l141.mean() > 10 * l33.mean(),
+                      f"{l141.mean():.0f} s vs {l33.mean():.0f} s per day")
+    # Level-3 iteration statistics (scripts/l3_iterations.py)
+    f3 = art / "l3_iterations.json"
+    if f3.exists():
+        j = json.loads(f3.read_text())
+        cs = j["cases"]
+        N.add("l3 iter limit", j["max_correction_iters"], 0)
+        N.add("l3 iter limit total", j["max_correction_iters"] + j["max_fallback_iters"], 0)
+        nom = {k: c for k, c in cs.items() if not k.endswith("S7")}          # S7 is the stress test
+        N.add("l3 iter max q only", max(c["max_q_only"] for c in nom.values()), 0)
+        N.add("l3 iter max nominal", max(c["max"] for k, c in cs.items() if not k.endswith("S7")), 0)
+        N.add("l3 iter max stress", max(c["max"] for k, c in cs.items() if k.endswith("S7")), 0)
+        N.add("l3 iter mean nested S3", cs["nested__S3"]["mean"], 1)
+        N.add("l3 activations nested S3", cs["nested__S3"]["activations"], 0)
+        C.add("l3_q_only_within_limit", max(c["max_q_only"] for c in nom.values()) < j["max_correction_iters"],
+              json.dumps({k: c["max_q_only"] for k, c in cs.items()}))
+        C.add("l3_total_within_limit", max(c["max"] for c in nom.values()) < j["max_correction_iters"] + j["max_fallback_iters"],
+              json.dumps({k: c["max"] for k, c in cs.items()}))
+        C.add("l3_limit_reached_only_stress", max(c["max"] for k, c in cs.items() if k.endswith("S7"))
+              == j["max_correction_iters"] + j["max_fallback_iters"])
+        C.add("l3_restored_all_nominal", all(c["restored_pct"] == 100.0 for k, c in cs.items() if not k.endswith("S7")),
+              json.dumps({k: c["restored_pct"] for k, c in cs.items()}))
 
 
 def build_all(art: pathlib.Path, out: pathlib.Path) -> None:

@@ -36,6 +36,17 @@ aggregators:
   buses:
     ieee33: [6, 12, 18, 25, 30]             # 1-based bus numbers (Baran & Wu numbering)
     ieee69: [9, 21, 35, 49, 61]
+    bus141: [111, 35, 100, 110, 112, 109, 105, 116, 136, 135, 72, 62, 77, 83, 59, 68, 138, 139, 32, 141]
+                                            # 20 end buses evenly spaced in path-impedance rank; used with `larger_system`
+
+larger_system:                # scalability study: 141-bus feeder, four times the aggregators, households and fleet
+  network: bus141
+  fleet_factor: 4             # every fleet size (scenarios, curriculum) is multiplied by this factor
+  aggregators:
+    n: 20
+    shares: [0.18, 0.18, 0.19, 0.19, 0.26, 0.18, 0.18, 0.19, 0.19, 0.26,
+             0.18, 0.18, 0.19, 0.19, 0.26, 0.18, 0.18, 0.19, 0.19, 0.26]
+    households: 1200
 
 retail:
   price_floor: 0.05           # EUR/kWh bounds of the Level-1 corridor
@@ -119,3 +130,5 @@ evaluation:
     S5: {n_ev: 300}                                   # 100 %
     S6: {n_ev: 240, force_zero_charging_window: [19, 20]}   # deadlock stress
     S7: {n_ev: 360, s_rated_derate: 0.5}              # 120 %, inverters derated to 50 %
+    S8: {n_ev: 240, pv_share: 0.5, pv_error_sigma: 0.3, pv_noise_sigma: 0.1}   # 80 % + rooftop PV (50 % of the
+                                                      # nominal bus load) with 30 % hourly forecast error and 10 % 60-s noise

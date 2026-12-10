@@ -19,6 +19,7 @@ import pandas as pd
 from ..data import fleets as F
 from ..data.loads import load_window
 from ..data.prices import candidate_days, price_window
+from ..data.pv import pv_window
 
 EVAL_PERMUTATION_SEED = 20240101
 VAL_PERMUTATION_SEED = 20230101
@@ -37,6 +38,8 @@ class EpisodeSpec:
     ev_agg: np.ndarray            # aggregator index of every vehicle
     behavior_seed: int
     mods: dict = field(default_factory=dict)
+    pv_forecast: np.ndarray | None = None   # PV output / scaled nominal load, 15-min (scenarios with PV)
+    pv_actual: np.ndarray | None = None     # realised, per QSTS step
 
 
 def _days(cfg: dict, split: str, fleet: str, horizon_h: int) -> list[pd.Timestamp]:
@@ -83,6 +86,20 @@ def make_episode(cfg: dict, fleet: str, split: str, n_ev: int, seed: int,
         actual = actual * np.repeat(err_h, 3600 // sim["resolution_s"])[:n_steps]
     actual = actual * rng.normal(1.0, sim["load_noise_sigma"], n_steps)
 
+    pv_fc = pv_act = None
+    share = float(scenario.get("pv_share", 0.0))
+    if share > 0:
+        # Distributed PV: installed capacity = share x the scaled nominal load of every bus.
+        # The forecast is the capacity factor of the day; the realisation adds an
+        # hourly-persistent relative error (day-ahead forecast error) and 60-s cloud
+        # noise. A separate random stream leaves all other draws of the episode unchanged.
+        rng_pv = np.random.default_rng([seed, 0x5056])
+        pv_fc = share * pv_window(int(day.dayofyear), start, horizon_h)
+        err_h = np.clip(rng_pv.normal(1.0, float(scenario.get("pv_error_sigma", 0.0)), horizon_h), 0.0, 2.0)
+        fast = np.clip(rng_pv.normal(1.0, float(scenario.get("pv_noise_sigma", 0.0)), n_steps), 0.0, 2.0)
+        pv_act = np.minimum(np.repeat(pv_fc, steps_per_15)[:n_steps]
+                            * np.repeat(err_h, 3600 // sim["resolution_s"])[:n_steps] * fast, share)
+
     rp = cfg["reactive_power"]
     p_max, eff = rp["charger_p_max_kw"], rp["charger_efficiency"]
     if fleet == "residential":
@@ -97,4 +114,4 @@ def make_episode(cfg: dict, fleet: str, split: str, n_ev: int, seed: int,
     return EpisodeSpec(day=day, fleet=fleet, start_hour=start, horizon_h=horizon_h,
                        prices=prices, load_forecast=load_fc, load_actual=actual,
                        evs=evs, ev_agg=ev_agg, behavior_seed=int(rng.integers(2**31)),
-                       mods=scenario)
+                       mods=scenario, pv_forecast=pv_fc, pv_actual=pv_act)

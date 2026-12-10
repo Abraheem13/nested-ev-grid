@@ -8,6 +8,7 @@ machine with PyPI access. Nothing is redistributed in this repository.
 |---|---|---|
 | NL day-ahead prices 2015-2024 (hourly) | ev2gym==2.0.0 | ENTSO-E Transparency Platform, as bundled by EV2Gym |
 | Residential load profiles (25 homes, 15 min, 1 year) | ev2gym==2.0.0 | Pecan Street Dataport, as bundled by EV2Gym |
+| NL photovoltaic capacity factor (hourly, 1 year) | ev2gym==2.0.0 | Renewables.ninja (Pfenninger and Staffell, Energy 2016), as bundled by EV2Gym |
 | ACN-Data charging sessions (Caltech, JPL; 2019-2021) | sustaingym==0.1.7 | ACN-Data (Lee et al., e-Energy 2019), as bundled by SustainGym (CC BY 4.0) |
 """
 from __future__ import annotations
@@ -32,6 +33,8 @@ FILES = {
         "ed29bebc6c47c177939ffb5468f253be6d664cc819412a0e446dc6aec7cc1828",
     "ev2gym/data/residential_loads.csv":
         "276246b5c1f47e02e3a22b535851d754f28c4902e3ae28e28cbee55cfd1553ea",
+    "ev2gym/data/pv_netherlands.csv":
+        "0b32c28ad2359ea18b536f62f945fa33d3914cb78dbdbda5d9c098bb1c0476d5",
     "sustaingym/data/evcharging/acn_data/caltech/2019-05-01 2019-08-31.csv.gz":
         "d23a07e3b5175dca0da107610557f604fa177f71bfc696687c70a0470964047b",
     "sustaingym/data/evcharging/acn_data/caltech/2019-09-01 2019-12-31.csv.gz":

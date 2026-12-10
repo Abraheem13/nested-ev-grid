@@ -179,6 +179,14 @@
     "holds": false,
     "detail": "648.5 vs 645.7"
   },
+  "abl_abl_hourly_costlier_S3": {
+    "holds": true,
+    "detail": "647.1 vs 645.7"
+  },
+  "abl_abl_hourly_cheaper_S3": {
+    "holds": false,
+    "detail": "647.1 vs 645.7"
+  },
   "abl_ablation_costlier_S3": {
     "holds": false,
     "detail": "645.7 vs 645.7"
@@ -250,6 +258,14 @@
   "abl_abl_no_l3_cheaper_S5": {
     "holds": false,
     "detail": "810.5 vs 806.6"
+  },
+  "abl_abl_hourly_costlier_S5": {
+    "holds": true,
+    "detail": "809.6 vs 806.6"
+  },
+  "abl_abl_hourly_cheaper_S5": {
+    "holds": false,
+    "detail": "809.6 vs 806.6"
   },
   "abl_abl_no_curriculum_costlier_S5": {
     "holds": false,
@@ -449,7 +465,7 @@
   },
   "gen_caltech_sq_lowest_all": {
     "holds": true,
-    "detail": "{\"uncoordinated\": {\"33-bus, residential\": 0.9996, \"69-bus, residential\": 0.9996, \"33-bus, ACN Caltech\": 0.9698, \"33-bus, ACN JPL\": 0.9969, \"33-bus, 2019 days\": 0.9996}, \"price_aware+L3\": {\"33-bus, residential\": 0.9968, \"69-bus, residential\": 0.9967, \"33-bus, ACN Caltech\": 0.9674, \"33-bus, ACN JPL\": 0.994, \"33-bus, 2019 days\": 0.9971}, \"lp_opf+L3\": {\"33-bus, residential\": 0.9923, \"69-bus, residential\": 0.9922, \"33-bus, ACN Caltech\": 0.948, \"33-bus, ACN JPL\": 0.9878, \"33-bus, 2019 days\": 0.993}, \"nested\": {\"33-bus, residential\": 0.9968, \"69-bus, residential\": 0.9972, \"33-bus, ACN Caltech\": 0.9704, \"33-bus, ACN JPL\": 0.9937, \"33-bus, 2019 days\": 0.9972}}"
+    "detail": "{\"uncoordinated\": {\"33-bus, residential\": 0.9996, \"69-bus, residential\": 0.9996, \"33-bus, ACN Caltech\": 0.9698, \"33-bus, ACN JPL\": 0.9969, \"33-bus, 2019 days\": 0.9996, \"141-bus, 960 EVs$^\\\\dagger$\": 0.9996}, \"price_aware+L3\": {\"33-bus, residential\": 0.9968, \"69-bus, residential\": 0.9967, \"33-bus, ACN Caltech\": 0.9674, \"33-bus, ACN JPL\": 0.994, \"33-bus, 2019 days\": 0.9971, \"141-bus, 960 EVs$^\\\\dagger$\": 0.9968}, \"lp_opf+L3\": {\"33-bus, residential\": 0.9923, \"69-bus, residential\": 0.9922, \"33-bus, ACN Caltech\": 0.948, \"33-bus, ACN JPL\": 0.9878, \"33-bus, 2019 days\": 0.993}, \"nested\": {\"33-bus, residential\": 0.9968, \"69-bus, residential\": 0.9972, \"33-bus, ACN Caltech\": 0.9704, \"33-bus, ACN JPL\": 0.9937, \"33-bus, 2019 days\": 0.9972, \"141-bus, 960 EVs$^\\\\dagger$\": 0.9967}}"
   },
   "sens_smaller_rating_more_curtailment": {
     "holds": true,
@@ -571,6 +587,14 @@
     "holds": true,
     "detail": "[652.0, 646.1, 647.4] vs [644.8, 647.0, 645.4]"
   },
+  "abl_abl_hourly_seed_separated_S3": {
+    "holds": false,
+    "detail": "[634.9, 649.3, 657.0] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_hourly_seed_overlap_S3": {
+    "holds": true,
+    "detail": "[634.9, 649.3, 657.0] vs [644.8, 647.0, 645.4]"
+  },
   "abl_ablation_seed_separated_S3": {
     "holds": false,
     "detail": "[644.7, 647.0, 645.4] vs [644.8, 647.0, 645.4]"
@@ -642,6 +666,14 @@
   "abl_abl_no_l3_seed_overlap_S5": {
     "holds": true,
     "detail": "[818.5, 806.9, 806.2] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_hourly_seed_separated_S5": {
+    "holds": false,
+    "detail": "[793.4, 812.9, 822.6] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_hourly_seed_overlap_S5": {
+    "holds": true,
+    "detail": "[793.4, 812.9, 822.6] vs [806.5, 809.0, 804.3]"
   },
   "abl_abl_no_curriculum_seed_separated_S5": {
     "holds": true,
@@ -730,6 +762,110 @@
   "tou_l3_most_pf_S3": {
     "holds": true,
     "detail": ""
+  },
+  "agg_buses_span_impedance_ieee33": {
+    "holds": true,
+    "detail": "[2.56, 6.91, 14.35, 3.48, 6.13] of max 14.35 ohm"
+  },
+  "agg_buses_span_impedance_ieee69": {
+    "holds": true,
+    "detail": "[1.04, 7.66, 5.22, 1.01, 5.87] of max 9.51 ohm"
+  },
+  "transformer_limit_binds_largest_agg": {
+    "holds": true,
+    "detail": ""
+  },
+  "pa_within_two_pct_of_lp_S3": {
+    "holds": true,
+    "detail": "1.28"
+  },
+  "pv_unc_violates": {
+    "holds": true,
+    "detail": "3.668"
+  },
+  "pv_nested_zero_viol": {
+    "holds": true,
+    "detail": "0.0000"
+  },
+  "pv_l3_zero_viol_rules": {
+    "holds": true,
+    "detail": "{\"uncoordinated+L3\": 0.0, \"tou+L3\": 0.0, \"price_aware+L3\": 0.0, \"lp_opf+L3\": 0.0}"
+  },
+  "pv_nested_between_pa_and_unc": {
+    "holds": true,
+    "detail": ""
+  },
+  "pv_noev_zero_viol": {
+    "holds": true,
+    "detail": ""
+  },
+  "pv_no_overvoltage": {
+    "holds": true,
+    "detail": "1.0406"
+  },
+  "pv_unc_viol_close_to_S3": {
+    "holds": true,
+    "detail": "3.67 vs 3.99"
+  },
+  "abl_hourly_violates_S3": {
+    "holds": true,
+    "detail": "0.233"
+  },
+  "abl_hourly_more_viol_than_no_l3_S3": {
+    "holds": true,
+    "detail": "0.233 vs 0.225"
+  },
+  "abl_hourly_lower_sq_S3": {
+    "holds": true,
+    "detail": "0.9827 vs 0.9968"
+  },
+  "abl_hourly_violates_S5": {
+    "holds": true,
+    "detail": "1.209"
+  },
+  "abl_hourly_more_viol_than_no_l3_S5": {
+    "holds": true,
+    "detail": "1.209 vs 0.709"
+  },
+  "abl_hourly_lower_sq_S5": {
+    "holds": true,
+    "detail": "0.9827 vs 0.9971"
+  },
+  "large_unc_violates": {
+    "holds": true,
+    "detail": ""
+  },
+  "large_nested_zero_viol": {
+    "holds": true,
+    "detail": "0.0000"
+  },
+  "large_l3_zero_viol_rules": {
+    "holds": true,
+    "detail": ""
+  },
+  "large_nested_between_pa_and_unc": {
+    "holds": true,
+    "detail": ""
+  },
+  "large_lp_ten_times_slower": {
+    "holds": true,
+    "detail": "367 s vs 20 s per day"
+  },
+  "l3_q_only_within_limit": {
+    "holds": true,
+    "detail": "{\"nested__S3\": 6, \"nested__S5\": 6, \"nested__S7\": 7, \"uncoordinated+L3__S3\": 6, \"uncoordinated+L3__S7\": 8}"
+  },
+  "l3_total_within_limit": {
+    "holds": true,
+    "detail": "{\"nested__S3\": 9, \"nested__S5\": 11, \"nested__S7\": 20, \"uncoordinated+L3__S3\": 9, \"uncoordinated+L3__S7\": 20}"
+  },
+  "l3_limit_reached_only_stress": {
+    "holds": true,
+    "detail": ""
+  },
+  "l3_restored_all_nominal": {
+    "holds": true,
+    "detail": "{\"nested__S3\": 100.0, \"nested__S5\": 100.0, \"nested__S7\": 99.06542056074767, \"uncoordinated+L3__S3\": 100.0, \"uncoordinated+L3__S7\": 95.59158515342355}"
   },
   "profile_unc_l3_keeps_floor": {
     "holds": true,

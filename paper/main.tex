@@ -24,47 +24,54 @@
 
 \title{Three-Timescale Nested Control of Residential EV Charging: Learned Pricing and Dispatch With Voltage Support From Charger Reactive Power}
 
-\author{Abraheem~Rashid, Faisal~Iradat, Waseem~Iqbal, and~Yawar~Abbas~Bangash%
-\thanks{(Corresponding author: Waseem Iqbal.)}%
+\author{Abraheem~Rashid, Faisal~Iradat, Waseem~Iqbal, Awais Ahmad, Fakhri Alam Khan, and Joel Rodrigues%
+\thanks{(Corresponding author: Waseem Iqbal email(m.waseem@squ.edu.om))}%
 \thanks{A.~Rashid is with the Department of Computer Science, Brunel University London,
 London, U.K. (e-mail: 2546393@brunel.ac.uk).}%
 \thanks{F.~Iradat is with the Department of Computer Science, Institute of Business
 Administration, Karachi, Pakistan (e-mail: firadat@iba.edu.pk).}%
 \thanks{W.~Iqbal is with the Department of Electrical and Computer Engineering,
-Sultan Qaboos University, Muscat, Oman (e-mail: m.waseem@squ.edu.om).}%
-\thanks{Y.~A.~Bangash is with the School of Computing and Artificial Intelligence,
-Sunway University, Selangor, Malaysia (e-mail: yawarb@sunway.edu.my).}}
+Sultan Qaboos University, Muscat, Oman.}%
+\thanks{Awais Ahmad is with the Department of Cybersecurity and Cryptology, Faculty of Information Technology and Artificial Intelligence, Al-Farabi Kazakh National University, Almaty, Kazakhstan  (e-mail: awais.ahmad@kaznu.edu.kz).}
+\thanks{Fakhri Alam Khan is with the Information and Computer Science Department, King Fahd University of Petroleum and Minerals and Interdisciplinary Research Center of Intelligent Secure Systems (IRC-ISS), King Fahd University of Petroleum and Minerals, 31261, Dhahran, Saudi Arabia. (e-mail: fakhri.khan@kfupm.edu.sa).}
+\thanks{Joel Rodrigues is with the School of Information Science and Engineering, Zhejiang Sci-Tech University (ZSTU), China Artificial Intelligence Research Center (AIRC), Ajman University, Ajman, United Arab Emirates. (e-mail:  joeljr@ieee.org).}
+}
 
-\markboth{IEEE Transactions on Transportation Electrification}%
+\markboth{IEEE Transactions on Vehicular Technology}%
 {Rashid \MakeLowercase{\textit{et al.}}: Three-Timescale Nested Control of Residential EV Charging}
 
 \maketitle
 
 \begin{abstract}
 Residential electric-vehicle (EV) charging concentrates in the evening, when
-energy is expensive and feeder voltages are lowest. Prices change hourly,
-dispatch every few minutes and voltages within a minute, yet most learned
-coordinators act at one rate. We propose a
+energy is expensive and feeder voltages are lowest. The quantities involved
+change at different rates: electricity prices change every hour, the set of
+plugged-in vehicles changes every few minutes, and bus voltages follow the
+load from one minute to the next. Most learned coordinators nevertheless act
+at a single rate. We propose a
 nested controller with one level per timescale. Proximal policy optimization
-sets an hourly price corridor. A shared deep deterministic policy
+sets a price corridor every \SI{60}{min}. A shared deep deterministic policy
 gradient agent dispatches every \SI{15}{min} as a learned residual on a
 deadline-aware cheapest-slot plan, and least-laxity-first allocation keeps
 dispatch within charger and transformer limits. A non-learned layer
 corrects voltage every \SI{60}{s} with charger reactive power bounded by the
-inverter rating. On IEEE 33- and 69-bus feeders with AC power flow, real
-prices and household loads, a synthetic residential fleet and, for
-generalization, recorded workplace sessions (\GEvalDays{} held-out days), the
-controller costs \GSavingNestedUncSThree\% less than uncoordinated charging at
-\GPenSThree\% penetration without voltage violations% claim: nested_zero_viol_nominal
-\ and is the cheapest learned controller,% claim: nested_cheapest_learned_main
-\ but \GGapNestedPaSThree\% more than a price-aware heuristic.% claim: pa_cheaper_than_nested_all_main
+inverter rating. The controller is evaluated with AC power flow on IEEE 33-
+and 69-bus feeders, using real prices and household loads, a synthetic
+residential fleet and recorded workplace sessions, over \GEvalDays{} held-out
+days. At \GPenSThree\% penetration it costs \GSavingNestedUncSThree\% less than
+uncoordinated charging and causes no voltage violations.% claim: nested_zero_viol_nominal
+\ It is the cheapest learned controller,% claim: nested_cheapest_learned_main
+\ but it costs \GGapNestedPaSThree\% more than a price-aware heuristic.% claim: pa_cheaper_than_nested_all_main
 \ Ablations attribute the cost gains to the planning prior% claim: abl_abl_no_prior_seed_separated_S3
 \ and the absence of violations to the voltage layer.% claim: ablation_violates_S3
 \ Attached to any baseline, the voltage layer removes all
-violations up to \GPenSFive\% penetration whenever the base load alone respects
-the floor.% claim: l3_zero_viol_rules_nominal
+violations up to \GPenSFive\% penetration, provided that the household load
+alone keeps every bus voltage above the lower limit.% claim: l3_zero_viol_rules_nominal
 % claim: l3_zero_viol_learned_nominal
 % claim: s4_l3_violations_only_base_load_days
+\ The controller also causes no violations with rooftop solar generation under
+forecast error% claim: pv_nested_zero_viol
+\ and, without retraining, on a 141-bus feeder with four times the fleet.% claim: large_nested_zero_viol
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -75,8 +82,8 @@ transportation electrification, voltage regulation.
 
 \section{Introduction}
 \IEEEPARstart{T}{ransportation} electrification is accelerating: global
-electric-car sales exceeded 17 million in 2024 and are expected to pass 20
-million in 2025~\cite{iea2025}. Electric vehicles (EVs) are thereby becoming
+electric-car sales exceeded 20 million in 2025, one quarter of all new cars
+sold, and are expected to reach 23 million in 2026~\cite{iea2026}. Electric vehicles (EVs) are thereby becoming
 one of the largest flexible loads on distribution feeders, and \emph{when} they
 charge decides both what drivers pay and whether the feeder stays within its
 voltage limits. Residential charging concentrates in the evening, when
@@ -95,17 +102,19 @@ and departure time; the aggregators see day-ahead prices a limited number of
 hours ahead and measure their bus voltages; drivers accept or decline the
 retail price they are offered. The controller must choose retail prices and
 per-vehicle charging rates that minimize the day-ahead energy cost of the
-fleet, while every bus voltage stays at or above the floor, every charger and
-aggregator transformer stays within its rating, every vehicle leaves charged
-whenever its dwell allows it, and the mean retail price paid stays at the flat
-tariff that the drivers would otherwise pay (revenue neutrality). Three
+fleet. Four requirements constrain this choice. Every bus voltage must stay at
+or above the lower voltage limit. Every charger and every aggregator
+transformer must stay within its rating. Every vehicle must leave charged
+whenever its dwell time allows it. Finally, the mean retail price paid must
+equal the flat tariff that the drivers would otherwise pay (revenue
+neutrality). Three
 properties of this problem shape our design, and a fourth shapes its
 evaluation. First, its inputs change at
 different rates: prices change hourly, the plugged-in fleet and its needs
 change every few minutes, and bus voltages change within seconds, so a single
 decision interval fits none of them well. Second, voltage safety is a
-run-time requirement, not an average one; a controller that treats the floor
-as a reward penalty or an expected cost can still violate it on individual
+run-time requirement, not an average one; a controller that treats the lower
+voltage limit as a reward penalty or an expected cost can still violate it on individual
 days. Third, feasibility of the dispatch (charger, transformer and deadline
 limits) is a hard constraint that penalties teach only approximately. Fourth,
 the value of any learned coordinator can only be established against strong
@@ -124,21 +133,29 @@ features~\cite{wan2019} and with DDPG~\cite{zhang2020cddpg}, exploited the
 structure of optimal policies in a distribution network~\cite{jin2020},
 coordinated multiple agents~\cite{dasilva2020}, scaled with graph neural
 networks~\cite{orfanoudakis2025} and priced charging
-stations~\cite{zhao2022pricing}; EV2Gym~\cite{orfanoudakis2025ev2gym} and
+stations~\cite{zhao2022pricing,lin2024pricing}. Recent schedulers account for
+the distribution network through its voltage~\cite{liu2023voltage}, the
+impact of charging on the grid~\cite{rossi2025grid} or physics-informed
+learning under voltage constraints~\cite{orfanoudakis2026pinn}, and combine a
+priority rule with deep RL~\cite{jin2023priority}; EV2Gym~\cite{orfanoudakis2025ev2gym} and
 SustainGym~\cite{yeh2023sustaingym} provide benchmarks and, here, the open
-data. Hierarchical designs coordinate several stations~\cite{saner2022} or
+data. Hierarchical designs coordinate several stations~\cite{saner2022}, pair hierarchical deep RL with model
+predictive control for voltage-aware coordination~\cite{aljabri2026} or
 regulate voltage on two timescales for flash-charged
-buses~\cite{wang2025flash}. Safe RL handles constraints such as voltage
+buses~\cite{wang2025flash}; multi-timescale deep RL has also been applied to
+Volt/VAR control~\cite{peng2025multitimescale}. Safe RL handles constraints such as voltage
 limits as expected costs (CPO~\cite{achiam2017} and Lagrangian methods,
 reviewed in~\cite{su2025review}) and has been applied to Volt-VAR
 control~\cite{wang2020voltvar}, active distribution networks~\cite{kou2020},
 stability-constrained~\cite{shi2022stability} and
 multi-agent~\cite{qu2024safemarl} voltage control. EV chargers have
 supported voltage with vehicle-to-grid active power~\cite{singh2013}, reactive
-power~\cite{leemput2015} or both~\cite{wang2023coord}; inverter reactive
-capability is standardized in IEEE Std 1547-2018~\cite{ieee1547}.
-Table~\ref{tab:positioning} summarizes the gap: no published coordinator acts
-at the three rates of the problem, enforces the voltage floor at run time from
+power~\cite{leemput2015,gholami2024} or both~\cite{wang2023coord}, and with
+learned reactive power dispatch under EV load~\cite{shen2025reactive}; inverter
+reactive capability is standardized in IEEE Std 1547-2018~\cite{ieee1547}.
+Table~\ref{tab:positioning} summarizes the gap: to our knowledge, no published
+coordinator acts at the three rates of the problem, enforces the lower voltage
+limit at run time from
 measurements, and keeps dispatch feasible by construction, while being
 compared with model-based references under identical voltage correction.
 \emph{Nested learning}~\cite{behrouz2025} views a learning system as
@@ -171,10 +188,11 @@ Nested (ours) & three & measured, corrected & by construction \\
 The contributions of this paper are as follows.
 \begin{enumerate}
 \item \textbf{A nested three-timescale controller} (Section~\ref{sec:method}):
-an hourly price-corridor policy trained with proximal policy optimization
+a 60-min price-corridor policy trained with proximal policy optimization
 (PPO), a shared 15-min dispatch policy trained with deep deterministic policy
-gradient (DDPG) and a non-learned 60-s voltage layer, with the drivers' price
-response modeled as part of the environment rather than as a control level.
+gradient (DDPG) and a non-learned 60-s voltage layer. The drivers' response to
+price is modeled as part of the simulated environment, because the controller
+can influence it but cannot decide it.
 \item \textbf{Plan-residual dispatch that is feasible by construction.}
 Level~2 learns a correction to a deadline-aware cheapest-slot plan (residual
 policy learning~\cite{silver2018residual,johannink2019residual}), and
@@ -184,30 +202,37 @@ constraint on the retail price is enforced through a proportional--integral
 multiplier and a post-training tariff calibration applied to every learned
 method alike.
 \item \textbf{Reactive voltage correction bounded by the inverter rating.}
-Level~3 uses $\Qmax_i=\sqrt{S_i^2-P_i^2}$~\cite{leemput2015}, so curtailment
-never removes headroom; a secant step on the sensitivity measured between
-successive power flows closes the voltage gap, with curtailment as fallback.
+Level~3 limits the reactive power of each charger to the capacity that its
+inverter rating leaves beside the active charging power~\cite{leemput2015}, so
+curtailing active power never reduces the reactive capability. A secant step
+on the sensitivity measured between successive power flows closes the voltage
+gap, with curtailment as fallback.
 The layer is independent of the policy above it and is attached to every
 baseline, which makes the comparison of coordinators fair.
 \item \textbf{A reproducible, paired evaluation} (Sections~\ref{sec:system}
-and~\ref{sec:setup}): AC power flow on two IEEE feeders; ENTSO-E
-prices~\cite{hirth2018}, Pecan Street loads~\cite{pecanstreet} and ACN-Data
-sessions~\cite{lee2019acn}; \GEvalDays{} held-out days; \GTrainSeedsWord{}
-training seeds; eight baselines, including model-predictive control (MPC) with
-a linear-programming optimal power flow (LP-OPF) and perfect foresight,
-PPO-Lagrangian, constrained policy optimization (CPO) and hierarchical RL
-(HRL); every number, table and figure of the paper is regenerated by one
-command, and every qualitative statement is checked against the data.
+and~\ref{sec:setup}). All methods are simulated with AC power flow on two
+IEEE feeders, using ENTSO-E prices~\cite{hirth2018}, Pecan Street
+loads~\cite{pecanstreet} and ACN-Data sessions~\cite{lee2019acn}. They are
+compared on the same \GEvalDays{} held-out days, and every learned method is
+trained with \GTrainSeedsWord{} seeds. The eight baselines include
+model-predictive control (MPC) with a linear-programming optimal power flow
+(LP-OPF) and perfect foresight, PPO-Lagrangian, constrained policy
+optimization (CPO) and hierarchical RL (HRL). A solar scenario with forecast
+error and a larger 141-bus feeder extend the study. One command regenerates every number, table and
+figure of the paper, and every qualitative statement is checked against the
+data.
 \end{enumerate}
 The evaluation also reports where learning does \emph{not} help: at nominal
 load a well-designed price-aware heuristic remains cheaper than the learned
 controller, and we attribute the controller's advantages under stress to its
 individual components.
 
-Section~\ref{sec:system} presents the system model and study design,
-Section~\ref{sec:method} the controller, Section~\ref{sec:setup} the
-experimental setup, Sections~\ref{sec:results} and~\ref{sec:discussion} the
-results and their scope, and Section~\ref{sec:conclusion} concludes.
+Section~\ref{sec:system} describes the system model and the study design.
+Section~\ref{sec:method} presents the nested controller, and
+Section~\ref{sec:setup} details the experimental setup.
+Section~\ref{sec:results} reports the results,
+Section~\ref{sec:discussion} discusses their scope and limitations, and
+Section~\ref{sec:conclusion} concludes the paper.
 
 \section{System Model and Study Design}
 \label{sec:system}
@@ -217,11 +242,28 @@ drivers' price response and the metrics by which every method is judged.
 \subsection{Feeder and Power Flow}
 We use the IEEE 33-bus~\cite{baran1989} and 69-bus~\cite{baran1989cap} radial
 feeders with the MATPOWER data~\cite{zimmerman2011} (open tie lines removed).
-Five aggregators connect at electrically strong and weak buses
-(Table~\ref{tab:setup}); vehicles are assigned to them
-at random in proportions 0.18, 0.18, 0.19, 0.19 and 0.26, and aggregator $k$
-serves them through a transformer of rating $P^{\mathrm{cap}}_k=\SI{500}{kW}$.
-With constant-power loads the radial AC power-flow equations are
+Both benchmarks describe balanced three-phase feeders: the data give one
+series impedance per line section and the total three-phase load of each bus.
+A balanced three-phase network is solved exactly by its per-phase
+(positive-sequence) equivalent, which we use throughout.
+Five aggregators connect at buses on different laterals, chosen to span the
+electrical distance from the substation (Table~\ref{tab:setup}). The
+magnitude of the path impedance between the substation and the aggregator
+buses ranges from \GZpathAggMinIeeeThreeThree{} to
+\GZpathAggMaxIeeeThreeThree\,$\Omega$ on the 33-bus feeder and from
+\GZpathAggMinIeeeSixNine{} to \GZpathAggMaxIeeeSixNine\,$\Omega$ on the 69-bus
+feeder.% claim: agg_buses_span_impedance_ieee33
+% claim: agg_buses_span_impedance_ieee69
+\ A bus with a short path is electrically strong, i.e., its voltage changes
+little with the load; a bus with a long path is weak. Vehicles are assigned to
+the aggregators at random in proportions 0.18, 0.18, 0.19, 0.19 and 0.26, and
+aggregator $k$ serves them through a transformer of rating
+$P^{\mathrm{cap}}_k=\SI{500}{kW}$, a size within the standard range of
+three-phase distribution transformers~\cite{ieee_c5712_34}. The limit is
+active at this rating: the vehicles of the largest aggregator at
+\GPenSThree\% penetration could together draw
+\GLargestAggFullPowerSThree\,kW.% claim: transformer_limit_binds_largest_agg
+\ With constant-power loads the radial AC power-flow equations are
 \begin{equation}
 \mathbf{V}=V_0\mathbf{1}-\mathbf{Z}^{\mathrm{path}}\left(\mathbf{S}\oslash\mathbf{V}\right)^{*},
 \label{eq:pf}
@@ -249,50 +291,102 @@ solution~\cite{thurner2018} to $10^{-8}\pu$ on both feeders.
 Day-ahead prices from the ENTSO-E Transparency Platform~\cite{hirth2018} and
 the 15-min consumption of 25 Pecan Street homes~\cite{pecanstreet}, both as
 distributed with EV2Gym~\cite{orfanoudakis2025ev2gym}, drive the simulation
-(Table~\ref{tab:setup}). The household profile, normalized by its 99.5th
+(Table~\ref{tab:setup}). The household load profile, normalized by its 99.5th
 percentile and matched by day of year (so training and test days share it),
-scales the nominal feeder loads. The scale is the largest value (in steps of
-0.01) for which the feeder \emph{without} EVs stays at or above $0.955\pu$
-over the whole year, so the voltage problems studied here are caused by EV
-charging. The main experiments use a synthetic residential fleet with the
-stated distributions of Table~\ref{tab:setup} (initial state of charge clipped
-to $[0.05,0.9]$, target at least 0.05 above it, battery classes equally likely)
-and chargers of rating $\bar c=\SI{11}{kW}$ and efficiency $\eta=0.95$. For
-generalization we use real sessions from ACN-Data~\cite{lee2019acn} at Caltech
-and JPL (bundled with SustainGym~\cite{yeh2023sustaingym}): each sampled
-vehicle keeps a recorded session's arrival, dwell and delivered energy (2019
-for training, 2020--2021 for testing, weekdays, episodes from 06:00).
-Requests are capped at what the charger can deliver during the dwell.
+multiplies the nominal load of every bus. The nominal loads of the benchmark
+feeders do not include EV charging, so we multiply them by one further
+constant, the \emph{base-load scaling factor} (``scale'' in
+Table~\ref{tab:setup}). It is calibrated as the largest value, searched in
+steps of 0.01, for which the lowest bus voltage of the feeder \emph{without}
+EVs stays at or above $0.955\pu$ in every hour of the year. The feeder is thus
+close to its voltage limit before any vehicle connects, so the voltage
+problems studied here are caused by EV charging.
 
-Price response is part of the environment, not a control level. Each vehicle
-accepts the execution price $p_k$ of its aggregator with the Fishbein--Ajzen
-attitude model~\cite{fishbein1975},
+\emph{Renewable generation.} The main scenarios contain no distributed
+generation: residential charging peaks in the evening, when solar output is
+small, and a feeder without local generation is the worst case for the lower
+voltage limit. Scenario S8 (Section~\ref{sec:setup}) adds rooftop photovoltaic
+(PV) generation with forecast uncertainty. The installed capacity at every bus
+equals \GPvSharePct\% of its nominal load, and the PV systems inject active
+power at unity power factor. The forecast follows the hourly capacity factors
+of the Netherlands in 2019 from Renewables.ninja~\cite{pfenninger2016}, as
+distributed with EV2Gym, matched by day of year. The realized output
+multiplies the forecast by an hourly-persistent error (standard deviation
+\GPvErrorPct\%) and by 60-s noise (\GPvNoisePct\%, passing clouds), both
+clipped to $[0,2]$, and is capped at the installed capacity. Only the LP-OPF
+baseline uses the PV forecast; all other methods see PV only through the
+measured voltages. Wind turbines are rarely connected to residential feeders
+and are not modeled.
+
+\emph{Fleets.} The main experiments use a synthetic residential fleet. Arrival
+time, dwell time, initial and target state of charge (SoC) and battery
+capacity are drawn independently for each vehicle from the distributions in
+Table~\ref{tab:setup}. The
+initial SoC is clipped to $[0.05,0.9]$: drivers keep a reserve, so a vehicle
+rarely arrives empty, and a vehicle above 0.9 has almost nothing to charge. The target SoC is at least 0.05 above the initial SoC, so
+every vehicle requests energy. The four battery classes are equally likely.
+The \emph{energy request} of a vehicle is the energy needed to raise its SoC
+from the initial to the target value, i.e., their difference times the battery
+capacity. Each charger has rating $\bar c=\SI{11}{kW}$ and efficiency
+$\eta=0.95$. A request is capped at the energy that the charger can deliver
+during the dwell time, so every request is physically feasible. For
+generalization we use real sessions from ACN-Data~\cite{lee2019acn} at Caltech
+and JPL (bundled with SustainGym~\cite{yeh2023sustaingym}). Each sampled
+vehicle keeps the arrival time, dwell time and delivered energy of one
+recorded session, and the delivered energy is its energy request. Sessions
+from 2019 are used for training and sessions from 2020--2021 for testing
+(weekdays only, episodes starting at 06:00).
+
+\emph{Driver response.} The drivers' response to price is modeled as part of
+the simulated environment, not as a control level: the controller can
+influence it through the price but cannot decide it.
+The \emph{execution price} $p_k$ is the retail price (\euro/kWh) that
+aggregator $k$ offers for the energy charged in the current dispatch interval;
+Level~2 chooses it inside the corridor set by Level~1
+(Section~\ref{sec:method}). Each vehicle accepts this price with the
+probability given by the Fishbein--Ajzen attitude
+model~\cite{fishbein1975},
 \begin{equation}
 P^{\mathrm{acc}}_i=\sigma\!\left(w^{\mathrm{c}}_i\frac{\lambda^{\mathrm{ref}}-p_k}{\lambda^{\mathrm{ref}}}+w^{\mathrm{n}}_i\bar A+b_i\right),
 \label{eq:fishbein}
 \end{equation}
 with logistic $\sigma$, reference rate $\lambda^{\mathrm{ref}}$, last-interval
-fleet acceptance $\bar A$ (floored at 0.3) and the heterogeneous weights of
-Table~\ref{tab:setup}. A driver whose remaining need exceeds 0.7 times the
-charger rating times the hours to departure accepts regardless of price.
-Acceptance is drawn once per dispatch interval.
+fleet acceptance $\bar A$ (bounded below by 0.3) and the heterogeneous weights of
+Table~\ref{tab:setup}. One exception protects deadlines: a vehicle that can
+no longer wait charges at any price. This applies when its remaining need
+$e_i$ exceeds 70\% of the energy that the charger can still supply before
+departure, i.e., $e_i>0.7\,\bar c\,h_i$ with $h_i$ the hours to departure.
+A new acceptance decision is drawn for every vehicle in every dispatch
+interval.
 
-A vehicle draws power only while plugged in, having accepted the price and
-still needing energy. The energy cost is the day-ahead price times the energy
-drawn after any curtailment. We report the daily cost (\euro), the cost per
-delivered kWh, the service quality (SQ, delivered over requested energy), the
-violation rate (Viol., share of 60-s steps with a bus below $\vlim=0.95\pu$
-after any correction), the mean daily minimum voltage (lowest bus voltage
-$V^{\min}$ of each day, averaged over days; $V^{\min}$ denotes the lowest bus
-voltage of the period considered), curtailed (Curt.) and unmet energy (need
-left at departure), both in kWh per day, and the mean retail price paid
-(Retail). Fig.~\ref{fig:pipeline} summarizes the study from data to results.
+\emph{Metrics.} A vehicle draws power only while it is plugged in, has
+accepted the price and still needs energy. The energy cost is the day-ahead
+price times the energy drawn after any curtailment. We report eight metrics
+per day: the daily cost (\euro); the cost per delivered kWh; the service
+quality (SQ), i.e., delivered divided by requested energy; the violation rate
+(Viol.) defined below; the daily minimum voltage $V^{\min}$, i.e., the lowest
+bus voltage of the day, averaged over days; the curtailed energy (Curt.) that
+Level~3 sheds; the unmet energy, i.e., the need left at departure (both in kWh
+per day); and the mean retail price paid (Retail). The violation rate is the
+share of the day during which the feeder is below the lower voltage limit
+$\vlim=0.95\pu$,
+\begin{equation}
+\mathrm{Viol.}=\frac{100\%}{T}\sum_{t=1}^{T}\mathbb{I}\Big[\min_n|V_{n,t}|<\vlim\Big],
+\label{eq:viol}
+\end{equation}
+where $T=\GStepsPerDay$ is the number of 60-s steps per day, $V_{n,t}$ is the
+voltage of bus $n$ at step $t$ after any correction and $\mathbb{I}$ is the
+indicator function. The rate measures duration, not depth: 1\% means that at
+least one bus was below $0.95\pu$ during 14.4\,min of the day, not that the
+voltage deviated by 1\%; $V^{\min}$ reports the depth.
+Fig.~\ref{fig:pipeline} summarizes the study from data to results.
 
 \begin{figure}[t]
 \centering
 \includegraphics{generated/fig_pipeline.pdf}
-\caption{Study pipeline from public data to every reported number; all stages
-run from one command.}
+\caption{Workflow of the study, from the public input data to the reported
+results. A single script executes all stages in sequence, so every reported
+number can be regenerated.}
 \label{fig:pipeline}
 \end{figure}
 
@@ -312,7 +406,7 @@ name the quantity passed; numbers in parentheses refer to equations.}
 \label{fig:arch}
 \end{figure*}
 
-\subsection{Level 1: Price Corridor (PPO, Hourly)}
+\subsection{Level 1: Price Corridor (PPO, 60 min)}
 The state $s^{(1)}_t\in\mathbb{R}^{11}$ holds the mean bus voltage, substation
 $P$ and $Q$, current price, plugged-in share, mean state of charge,
 line-loading margin (rating \SI{0.4}{kA}), substation loading (\SI{8}{MVA}),
@@ -328,17 +422,22 @@ with $w^{\min}=\text{\euro}0.02$ and $w^{\max}=\text{\euro}0.20/\mathrm{kWh}$.
 The neutral action $(0.5,0.5)$ gives the \emph{neutral corridor}
 $[\text{\euro}\GNeutralLo,\text{\euro}\GNeutralHi]/\mathrm{kWh}$ around the
 reference rate, so an untrained policy charges about the flat tariff of the
-baselines. The reward of hour $t$,
+baselines. The reward is designed for this problem rather than taken from
+earlier work. It is a weighted sum of the quantities that the operator wants
+to keep small in hour $t$,
 \begin{align}
 r^{(1)}_t={}&-\frac{C_t}{100}-50\,(20\,\Delta V_t)^2-10\,\mathbb{I}[\Delta V_t>0]\nonumber\\
 &-5\,\frac{U_t}{100}-0.5\,\frac{X_t}{100}+\omega\,\frac{R_t-\lambda^{\mathrm{ref}}E^{\mathrm{del}}_t}{100},
 \label{eq:r1}
 \end{align}
 penalizes energy cost $C_t$, the voltage deficit
-$\Delta V_t=\max(0,\vlim-V^{\min}_t)$ ($\mathbb{I}$: indicator), unmet energy
+$\Delta V_t=\max(0,\vlim-V^{\min}_t)$, unmet energy
 $U_t$ of departing vehicles and curtailment $X_t$; the last term, with retail
 revenue $R_t$ and delivered energy $E^{\mathrm{del}}_t$, enforces revenue
-neutrality (below). PPO~\cite{schulman2017} trains the policy (clipping 0.2,
+neutrality (below). Dividing by 100 brings hourly costs (\euro) and energies
+(kWh) to order one. The two voltage terms outweigh them whenever a deficit
+occurs (a deficit of $0.01\pu$ costs 12 reward units), so the policy learns to
+avoid deficits first. PPO~\cite{schulman2017} trains the policy (clipping 0.2,
 $\gamma=0.99$, generalized advantage estimation (GAE) with
 $\lambda_{\mathrm{GAE}}=0.95$).
 
@@ -453,8 +552,14 @@ $\Delta Q$ and $\Delta V^{\min}$ are both positive, take the secant step
 split by voltage depression and capped by the remaining headroom; otherwise
 the proportional step is repeated. Without headroom, EV power is shed in steps
 of up to 20\% per iteration, most at the most depressed bus. The loop stops
-when $V^{\min}\ge\vlim+\delta$ or after eight corrective power flows (twenty
-once curtailment has started). Measured on successive AC solutions, the step
+when $V^{\min}\ge\vlim+\delta$ or after \GLThreeIterLimit{} corrective power
+flows (\GLThreeIterLimitTotal{} once curtailment has started). The two limits
+bound the computation of one 60-s step and leave a margin over the need
+observed at nominal load, at most \GLThreeIterMaxQOnly{} and
+\GLThreeIterMaxNominal{} power flows
+(Section~\ref{sec:res-abl}).% claim: l3_q_only_within_limit
+% claim: l3_total_within_limit
+\ Measured on successive AC solutions, the step
 needs no precomputed network model. Level~3 is independent of the policy above
 it, so we also attach it to every baseline (``+L3'').
 
@@ -468,15 +573,17 @@ it, so we also attach it to every baseline (``+L3'').
 \section{Experimental Setup}
 \label{sec:setup}
 A fair test needs strong alternatives, stressed conditions and many
-independent days. Table~\ref{tab:scendef} defines the scenarios. S1, S2, S3
-and S5 vary the penetration. S4 repeats S3 with an hourly-persistent
+independent days. Table~\ref{tab:scendef} defines the scenarios. Scenarios
+S1, S2, S3, and S5 represent different levels of electric vehicle (EV)
+penetration. S4 repeats S3 with an hourly-persistent
 deviation of the base load from its profile (standard deviation 15\%, clipped
 to $\pm40\%$), a forecast error for the LP-OPF, the only method that uses a
 load forecast. Two stress tests probe Level~3: S6 forbids charging between
 19:00 and 20:00, so that charging resumes in a synchronized rebound, and S7
 emulates reduced reactive capability by halving the inverter rating to
 $S_i=\GSRatedSSeven$\,kVA, so a charger drawing more than \SI{6}{kW} offers
-no reactive power.
+no reactive power. S8 repeats S3 with rooftop PV generation and its forecast
+error (Section~\ref{sec:metrics}).
 
 \begin{table}[t]
 \centering
@@ -487,7 +594,7 @@ no reactive power.
 \end{table}
 
 The nested controller is compared with eight baselines. \emph{Rule-based:}
-uncoordinated charging (full power on arrival); a TOU timer (off-peak
+uncoordinated charging (full power on arrival); a time-of-use (TOU) timer (off-peak
 23:00--07:00, earlier only when laxity is exhausted; tariff
 \text{\euro}0.12/kWh off-peak, \text{\euro}0.30/kWh 17:00--21:00 and
 \text{\euro}0.20/kWh otherwise); and the price-aware heuristic, i.e., the
@@ -549,24 +656,5 @@ Household load data were provided by Pecan Street Inc.\ (Dataport).
 
 \input{references.tex}
 
-\begin{IEEEbiographynophoto}{Abraheem Rashid}
-is with the Department of Computer Science, Brunel University London, London,
-U.K.
-\end{IEEEbiographynophoto}
-
-\begin{IEEEbiographynophoto}{Faisal Iradat}
-is with the Department of Computer Science, Institute of Business
-Administration, Karachi, Pakistan.
-\end{IEEEbiographynophoto}
-
-\begin{IEEEbiographynophoto}{Waseem Iqbal}
-is with the Department of Electrical and Computer Engineering, Sultan Qaboos
-University, Muscat, Oman.
-\end{IEEEbiographynophoto}
-
-\begin{IEEEbiographynophoto}{Yawar Abbas Bangash}
-is with the School of Computing and Artificial Intelligence, Sunway University,
-Selangor, Malaysia.
-\end{IEEEbiographynophoto}
 
 \end{document}

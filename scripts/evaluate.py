@@ -46,6 +46,8 @@ def main():
         if keys[-1] not in node:
             raise SystemExit(f"unknown config key {path}")
         node[keys[-1]] = yaml.safe_load(val)
+    from nflev.config import for_network
+    cfg = for_network(cfg, a.network)
     from nflev.eval.evaluate import evaluate, write_rows
     rows = evaluate(a.method, cfg, a.scenario, a.fleet, a.network, a.split, a.episodes,
                     pathlib.Path(a.checkpoint) if a.checkpoint else None,

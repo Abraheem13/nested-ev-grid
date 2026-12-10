@@ -301,3 +301,67 @@ def test_residual_penalty_pulls_actor_to_plan():
         ag.update()
     a1 = float(ag.act(np.zeros(4, np.float32), explore=False)[0])
     assert abs(a1 - 0.5) < abs(a0 - 0.5) / 2
+
+
+# ------------------------------------------------------------------ PV scenario and larger system
+def test_pv_profile_is_a_capacity_factor_year():
+    from nflev.data.pv import pv_profile, pv_window
+    cf = pv_profile()
+    assert cf.shape == (8760,) and cf.min() >= 0.0 and cf.max() <= 1.0
+    w = pv_window(172, 12, 24)                       # a June day, 15-min resolution from 12:00
+    assert w.shape == (96,) and w.max() > 0.3
+    assert w[46:54].max() < 1e-6                      # around midnight there is no PV
+
+
+def test_pv_scenario_changes_only_the_pv_injection():
+    """S8 is S3 plus PV: fleet, prices and base load of every day are identical
+    (paired design), and the forecast differs from the realisation."""
+    scen = dict(CFG["evaluation"]["scenarios"]["S8"])
+    n = scen.pop("n_ev")
+    a, b = spec(n, 3), spec(n, 3, **scen)
+    assert a.pv_actual is None and b.pv_actual is not None
+    assert np.array_equal(a.load_actual, b.load_actual) and np.array_equal(a.prices, b.prices)
+    assert [e.need_kwh for e in a.evs] == [e.need_kwh for e in b.evs] and np.array_equal(a.ev_agg, b.ev_agg)
+    assert b.pv_actual.max() <= scen["pv_share"] + 1e-12 and b.pv_actual.min() >= 0.0
+    fc = np.repeat(b.pv_forecast, len(b.pv_actual) // len(b.pv_forecast))
+    assert not np.allclose(fc, b.pv_actual)           # forecast error and 60-s noise
+
+
+def test_pv_raises_the_voltage_of_the_feeder_without_evs():
+    from nflev.baselines.simple import NoCharging as NoEV
+    scen = dict(CFG["evaluation"]["scenarios"]["S8"])
+    scen.pop("n_ev")
+    plain = run_policy_episode(ChargingEnv(CFG, "ieee33", q_control=False), NoEV(), spec(60, 20))
+    pv = run_policy_episode(ChargingEnv(CFG, "ieee33", q_control=False), NoEV(), spec(60, 20, **scen))
+    assert pv["min_voltage_pu"] >= plain["min_voltage_pu"] - 1e-12
+    assert pv["max_voltage_pu"] <= 1.05                # midday export stays below the upper voltage limit
+
+
+def test_larger_system_configuration_scales_fleet_and_aggregators():
+    from nflev.config import for_network
+    assert for_network(CFG, "ieee33") is CFG and for_network(CFG, "ieee69") is CFG
+    big = for_network(CFG, "bus141")
+    f = CFG["larger_system"]["fleet_factor"]
+    ag = big["aggregators"]
+    assert ag["n"] == len(ag["shares"]) == len(ag["buses"]["bus141"]) == f * CFG["aggregators"]["n"]
+    assert ag["households"] == f * CFG["aggregators"]["households"]
+    for sc, s0 in CFG["evaluation"]["scenarios"].items():
+        assert big["evaluation"]["scenarios"][sc]["n_ev"] == f * s0["n_ev"]   # same penetration
+    assert CFG["evaluation"]["scenarios"]["S3"]["n_ev"] == 240                # the original is untouched
+
+
+def test_trained_policy_runs_on_more_aggregators_than_it_was_trained_with(tmp_path):
+    """The shared Level-2 actor is reused on the larger system (identity k mod n)."""
+    import copy
+    import nflev.training.trainer as T
+    from nflev.config import for_network
+    cfg = copy.deepcopy(CFG)
+    cfg["curriculum"]["stages"] = [{"n_ev": 20}]
+    T.train_nested(cfg, "residential", "ieee33", 0, "none", tmp_path, episodes=1, log_every=99)
+    big = for_network(CFG, "bus141")
+    ctl = T.load_nested(tmp_path / "model.pt", big)
+    assert ctl.n_agg == CFG["aggregators"]["n"]
+    env = ChargingEnv(big, "bus141", q_control=True)
+    sp = make_episode(big, "residential", "test", 480, seed=7000, eval_index=0)
+    m = run_policy_episode(env, ctl, sp)
+    assert env.n_agg == 20 and m["service_quality"] > 0.5
