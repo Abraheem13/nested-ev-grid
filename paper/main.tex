@@ -53,7 +53,7 @@ Emirates (e-mail: joeljr@ieee.org).}%
 \begin{abstract}
 Residential electric-vehicle (EV) charging concentrates in the evening, when
 energy is expensive and feeder voltages are lowest. Prices change hourly, the plugged-in fleet every few minutes and bus voltages
-from minute to minute, yet most learned coordinators act at a single rate. We propose a
+with every change in load, yet most learned coordinators act at a single rate. We propose a
 nested controller with one level per timescale. Proximal policy optimization
 sets a price corridor every \SI{60}{min}. A shared deep deterministic policy
 gradient agent dispatches every \SI{15}{min} as a learned residual on a
@@ -198,10 +198,11 @@ per learned method. The eight baselines include
 model-predictive control (MPC) with a linear-programming optimal power flow
 (LP-OPF) and perfect foresight, PPO-Lagrangian, CPO and hierarchical RL (HRL).
 \end{enumerate}
-Section~\ref{sec:system} describes the system model, Section~\ref{sec:method}
-the controller and Section~\ref{sec:setup} the experimental setup.
-Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion}
-discusses them and Section~\ref{sec:conclusion} concludes.
+Section~\ref{sec:system} describes the system model.
+Section~\ref{sec:method} presents the controller, and Section~\ref{sec:setup}
+details the setup. Section~\ref{sec:results} reports the results,
+Section~\ref{sec:discussion} discusses them, and Section~\ref{sec:conclusion}
+concludes the paper.
 
 \section{System Model and Study Design}
 \label{sec:system}
@@ -221,7 +222,8 @@ buses ranges from \GZpathAggMinIeeeThreeThree{} to
 \GZpathAggMinIeeeSixNine{} to \GZpathAggMaxIeeeSixNine\,$\Omega$ on the 69-bus
 feeder.% claim: agg_buses_span_impedance_ieee33
 % claim: agg_buses_span_impedance_ieee69
-\ Vehicles are assigned to
+\ A bus with a short path is electrically strong (its voltage changes little
+with load); a bus with a long path is weak. Vehicles are assigned to
 the aggregators at random in proportions 0.18, 0.18, 0.19, 0.19 and 0.26, and
 aggregator $k$ serves them through a transformer whose loading is limited to
 $P^{\mathrm{cap}}_k=\SI{500}{kW}$; \SI{500}{kVA} is a standard rating of
@@ -300,8 +302,9 @@ recorded session, and the delivered energy is its energy request. Sessions
 from 2019 are used for training and sessions from 2020--2021 for testing
 (weekdays only, episodes starting at 06:00).
 
-\emph{Driver response.}
-The \emph{execution price} $p_k$ is the retail price (\euro/kWh) that
+\emph{Driver response.} The response to price belongs to the simulated
+environment: the controller influences it through the price but cannot decide
+it. The \emph{execution price} $p_k$ is the retail price (\euro/kWh) that
 aggregator $k$ offers for the energy charged in the current dispatch interval;
 Level~2 chooses it inside the corridor set by Level~1
 (Section~\ref{sec:method}). Each vehicle accepts this price with the
@@ -322,13 +325,13 @@ interval.
 
 \emph{Metrics.} A vehicle draws power only while it is plugged in, has
 accepted the price and still needs energy. The energy cost is the day-ahead
-price times the energy drawn after any curtailment. We report eight metrics
-per day: the daily cost (\euro); the cost per delivered kWh; the service
-quality (SQ), i.e., delivered divided by requested energy; the violation rate
-(Viol.) defined below; the daily minimum voltage $V^{\min}$, i.e., the lowest
-bus voltage of the day, averaged over days; the curtailed energy (Curt.) that
-Level~3 sheds; the unmet energy, i.e., the need left at departure (both in kWh
-per day); and the mean retail price paid (Retail). The violation rate is the
+price times the energy drawn after any curtailment. We report eight
+daily metrics. Cost is the daily energy cost (\euro), also given per delivered
+kWh. Service quality (SQ) is the delivered divided by the requested energy.
+$V^{\min}$ is the lowest bus voltage of the day, averaged over days.
+Curtailment (Curt.) is the energy that Level~3 sheds, and unmet energy is the
+need left at departure (both in kWh per day). Retail is the mean retail price
+paid. The violation rate (Viol.) is the
 share of the day during which the feeder is below the lower voltage limit
 $\vlim=0.95\pu$,
 \begin{equation}
@@ -462,16 +465,12 @@ rule~\cite{stooke2020pid}:
 \end{align}
 where $\bar p$ is the episode's mean retail price paid, $\bar\varepsilon$ an
 exponential moving average (EMA) with weight $\alpha$, and the sum over past
-episodes is clipped against wind-up (Table~\ref{tab:hyper}). Since this holds
-the constraint only on average over training, a constant price offset (the sum
-clipped to $[p^{\mathrm{lo}},p^{\mathrm{hi}}]$) is then calibrated by bisection
-on ten 2023 training days so that the deterministic policy's mean retail price
-equals $\lambda^{\mathrm{ref}}$; this calibration is applied to every learned
-method and moved prices by at most \euro\GCalibOffsetAbsmax/kWh.
+episodes is clipped against wind-up (Table~\ref{tab:hyper}). A constant price offset, calibrated by bisection on ten 2023 training days,
+then sets every learned method's mean retail price to $\lambda^{\mathrm{ref}}$;
+it moved prices by at most \euro\GCalibOffsetAbsmax/kWh.
 
 \emph{Training.} DDPG~\cite{lillicrap2016} trains actor and critic
-(256--128--64 units) on the action \emph{actually applied} after the guard,
-mapped back through~\eqref{eq:residual} and clipped to $[0,1]$; the actor's
+(256--128--64 units) on the action applied after the guard, mapped back through~\eqref{eq:residual}; the actor's
 output layer starts near zero, so training starts from the plan. Episodes are
 random 2023 days. A curriculum raises the fleet from 60 to 300 vehicles in
 steps of 60 as service-quality and curtailment targets are met.
@@ -560,10 +559,8 @@ strict bound: its voltage model is linearized and drivers may decline.
 \emph{Learned:} flat DDPG (one agent for all aggregators), PPO-Lagrangian and
 CPO~\cite{achiam2017} (expected-cost constraint on violations, limit $d=0$) and
 a goal-conditioned HRL agent (hourly DDPG goals, 15-min DDPG workers). They
-observe the same states, use the same allocation, reward terms, discount and
-revenue-neutral multiplier, and price inside the neutral corridor; flat DDPG
-and HRL add a voltage penalty. All are
-evaluated with and without Level~3. The non-pricing baselines charge
+share the states, allocation, reward terms and multiplier of the nested
+controller; flat DDPG and HRL add a voltage penalty. The non-pricing baselines charge
 $\lambda^{\mathrm{ref}}$.
 
 All methods are evaluated on the same \GEvalDays{} distinct 2024 days with

@@ -1,0 +1,488 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{eurosym}
+\usepackage{amsmath}
+\usepackage[most]{tcolorbox}
+\usepackage{parskip}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{edgray}{RGB}{242,242,242}
+\definecolor{edline}{RGB}{120,120,120}
+\newcounter{cmt}
+% \comment{location in reviewed manuscript}{editor's text}
+\newcommand{\edcomment}[2]{%
+  \refstepcounter{cmt}%
+  \par\medskip
+  \begin{tcolorbox}[colback=edgray,colframe=edline,boxrule=0.4pt,arc=1pt,
+    left=6pt,right=6pt,top=4pt,bottom=4pt,breakable]
+  \textbf{Comment \thecmt} \hfill {\small\emph{#1}}\\[2pt]
+  #2
+  \end{tcolorbox}}
+\newcommand{\response}{\par\textbf{Response.} }
+\newcommand{\where}[1]{\par\textbf{Change in the manuscript:} #1\par}
+\newcommand{\shot}[2][0.78]{\par\begin{center}\fcolorbox{edline}{white}{\includegraphics[width=#1\linewidth]{figs/#2}}\end{center}}
+
+\begin{document}
+
+\begin{flushleft}
+To the Editor\\
+\emph{IEEE Transactions on Vehicular Technology}\\[6pt]
+\textbf{Manuscript:} [Manuscript ID]\\
+\textbf{Title:} Three-Timescale Nested Control of Residential EV Charging: Learned
+Pricing and Dispatch With Voltage Support From Charger Reactive Power\\
+\textbf{Authors:} Abraheem Rashid, Faisal Iradat, Waseem Iqbal, Awais Ahmad,
+Fakhri Alam Khan, and Joel Rodrigues
+\end{flushleft}
+
+\bigskip
+Dear Editor,
+
+We thank you for the careful reading of our manuscript and for the detailed
+annotations. We have addressed every comment. This letter answers each
+comment in turn: it quotes the comment, gives our response, states where the
+manuscript was changed, and shows a screenshot of the revised manuscript in
+which the changed text is \colorbox{yellow}{highlighted in yellow}. The same
+highlights are marked in the accompanying file \texttt{main\_highlighted.pdf}.
+Page numbers in the comment headers refer to the annotated manuscript that we
+received; page numbers in the responses refer to the revised manuscript.
+
+Beyond the requested changes, we added three analyses that several comments
+asked for: a scenario with rooftop photovoltaic generation and forecast error
+(S8), a timescale ablation with 60-min pricing and dispatch only, and a
+141-bus feeder with four times the fleet. All results in the revised
+manuscript are regenerated from the released code and logs. The revised
+manuscript remains within ten pages.
+
+Yours sincerely,\\
+The authors
+
+\newpage
+\section*{Responses to the Editor's Comments}
+
+%------------------------------------------------------------------ 1
+\edcomment{Abstract, p.~1}{``what does this mean?'' (on ``voltages within a
+minute''), with a marked missing word in ``dispatch every few''.}
+\response We agree that the phrase was unclear and that a word was missing. The
+sentence now states the three rates explicitly: prices change hourly, the
+plugged-in fleet every few minutes, and bus voltages with every change in load.
+\where{Abstract, p.~1.}
+\shot{c01.png}
+
+%------------------------------------------------------------------ 2
+\edcomment{Abstract, p.~1}{``long sentence and not clear.''}
+\response The long sentence has been split. The abstract now uses short
+sentences, one for each level of the controller, one for the evaluation set-up,
+and separate sentences for each result.
+\where{Abstract, p.~1.}
+\shot{c02.png}
+
+%------------------------------------------------------------------ 3
+\edcomment{Abstract, p.~1}{``what does it mean?'' (on ``whenever the base load
+alone respects the floor'').}
+\response The condition is now stated in plain words: the voltage layer removes
+all violations up to 100\% penetration, provided that the household load alone
+(without EVs) keeps every bus voltage above the lower voltage limit. The word
+``floor'' has been removed from the whole manuscript (see also Comment 33).
+\where{Abstract, p.~1.}
+\shot{c03.png}
+
+%------------------------------------------------------------------ 4
+\edcomment{Introduction, p.~1}{``isn't it old data?'' (on ``to pass 20 million in
+2025~[1]'').}
+\response We updated the figures to the most recent edition of the
+International Energy Agency's Global EV Outlook (2026): global electric-car
+sales exceeded 20 million in 2025, one quarter of all new cars sold, and are
+expected to reach 23 million in 2026. Reference [1] was updated accordingly.
+\where{Section I, p.~1, and reference [1].}
+\shot{c04.png}
+\shot{c04b.png}
+
+%------------------------------------------------------------------ 5
+\edcomment{Introduction, p.~1}{Highlighted without a written comment: ``\ldots or
+decline the retail price they are offered. The controller must choose retail
+prices and per-vehicle charging rates that minimize the day-ahead energy cost
+of \ldots''}
+\response We understood the highlight as a request to make the problem
+statement easier to read. The long sentence that listed all constraints has
+been split into four short sentences, one per requirement (voltage limit,
+charger and transformer ratings, departure energy, revenue neutrality).
+\where{Section I, p.~1.}
+\shot{c05.png}
+
+%------------------------------------------------------------------ 6
+\edcomment{Contributions, p.~2}{``This is a known fundamental equation. Is it
+required to put this in the contribution section?''}
+\response We agree. The equation $Q^{\max}_i=\sqrt{S_i^2-P_i^2}$ has been
+removed from the contribution list. The contribution is now described in words,
+and the equation appears only where the method is defined (Eq.~(11), Section
+III-C).
+\where{Section I, contribution 3, p.~2.}
+\shot{c06.png}
+
+%------------------------------------------------------------------ 7
+\edcomment{Contributions, p.~2}{``As written, it reads as a list followed by two
+complete clauses. The opening items have no main verb, so the passage does not
+form a complete sentence.''}
+\response The passage has been rewritten as complete sentences with main verbs.
+\where{Section I, contribution 4, p.~2.}
+\shot{c07.png}
+
+%------------------------------------------------------------------ 8
+\edcomment{Organization paragraph, p.~2}{``where are the verbs like Section III
+illustrates\ldots.''}
+\response Each section is now introduced with its own verb (``describes'',
+``presents'', ``details'', ``reports'', ``discusses'', ``concludes'').
+\where{End of Section I, p.~2.}
+\shot{c08.png}
+\shot{c08b.png}
+
+%------------------------------------------------------------------ 9
+\edcomment{Section II-A, p.~2}{``how the strong and weak buses were selected?''}
+\response The aggregator buses lie on different laterals and were chosen to span
+the electrical distance from the substation. We now state the selection
+criterion and quantify it: the magnitude of the path impedance between the
+substation and the aggregator buses ranges from 2.6 to 14.4\,$\Omega$ on the
+33-bus feeder and from 1.0 to 7.7\,$\Omega$ on the 69-bus feeder. We also
+define the terms: a bus with a short path is electrically strong (its voltage
+changes little with load), a bus with a long path is weak.
+\where{Section II-A, p.~2.}
+\shot{c09.png}
+
+%------------------------------------------------------------------ 10
+\edcomment{Section II-A, p.~2}{``is it a realistic number?'' (on the transformer
+rating $P^{\mathrm{cap}}_k=500$\,kW).}
+\response Yes. 500\,kVA is a standard rating of three-phase pad-mounted
+distribution transformers, which we now cite (IEEE Std C57.12.34-2022, ref.\
+[32]). We also clarify that 500\,kW is the loading limit used in the model and
+show that it is binding: the vehicles of the largest aggregator at 80\%
+penetration could together draw 686\,kW.
+\where{Section II-A, p.~2.}
+\shot{c10.png}
+
+%------------------------------------------------------------------ 11
+\edcomment{Section II-B, p.~2}{Inserted word ``load''.}
+\response Accepted: the text now reads ``the household load profile''.
+\where{Section II-B, p.~3.}
+\shot{c11.png}
+
+%------------------------------------------------------------------ 12
+\edcomment{Section II-B, p.~2}{``what does it mean?'' (on ``The scale is'').}
+\response We now define the quantity. The nominal loads of the benchmark
+feeders do not include EV charging, so they are multiplied by a constant, the
+\emph{base-load scaling factor} (``scale'' in Table II). It is calibrated as the
+largest value, searched in steps of 0.01, for which the lowest bus voltage of
+the feeder without EVs stays at or above 0.955\,p.u.\ in every hour of the
+year (0.78 for the 33-bus and 0.75 for the 69-bus feeder). The feeder is
+therefore close to its voltage limit before any vehicle connects, so the
+voltage problems studied are caused by EV charging.
+\where{Section II-B, p.~3, and Table II.}
+\shot{c12.png}
+
+%------------------------------------------------------------------ 13
+\edcomment{Section II-B, p.~2}{``No information about whether renewable
+generations like wind or solar considered in the benchmark system. To reflect
+current power system, those generations are important to consider. Also, the
+uncertainty of these generations should be included.''}
+\response We added a new paragraph, ``Renewable generation'', and a new
+scenario S8 with rooftop photovoltaic (PV) generation and forecast
+uncertainty. The installed PV capacity at every bus equals 50\% of its nominal
+load. The forecast follows hourly capacity factors from Renewables.ninja
+(ref.\ [34]); the realized output multiplies the forecast by an
+hourly-persistent error (standard deviation 30\%) and by 60-s noise (10\%).
+Only the LP-OPF baseline uses the forecast; all other methods see PV only
+through measured voltages. Results (Section V-C and Table X): uncoordinated
+charging still violates the lower voltage limit in 3.67\% of the steps; with
+the voltage layer, every method, including the LP-OPF that plans with the
+erroneous forecast, has no violations, and neither has the nested controller;
+no bus exceeds 1.041\,p.u. The nested controller costs 30.8\% less than
+uncoordinated charging and 4.0\% more than the price-aware heuristic. We
+explain why the main scenarios contain no generation (residential charging
+peaks in the evening, when solar output is small, so a feeder without local
+generation is the worst case for the lower voltage limit). Wind generation is
+not modeled; this is stated in the text and listed as a limitation in Section
+VI.
+\where{Section II-B (p.~3), Section IV and Table IV (p.~5), Section V-C (p.~6),
+Table X (p.~9), Section VI (p.~9), Abstract and Conclusion.}
+\shot{c13.png}
+\shot{c13b.png}
+
+%------------------------------------------------------------------ 14
+\edcomment{Section II-B, p.~3}{``why 0.05? is it the boundary of the SoC? 0.05
+based in what?''}
+\response The value 0.05 is not a battery limit. It is a modelling bound on the
+sampled initial state of charge: clipping to $[0.05,0.9]$ excludes vehicles
+that arrive completely empty and vehicles that have almost nothing to charge.
+The second value of 0.05 (target at least 0.05 above the initial SoC) ensures
+that every vehicle requests some energy. Both statements are now written
+explicitly.
+\where{Section II-B, ``Fleets'', p.~3.}
+\shot{c14.png}
+
+%------------------------------------------------------------------ 15
+\edcomment{Section II-B, p.~3}{``difficult to understand'' (fleet description).}
+\response The single long sentence has been rewritten as several short
+sentences that state, in order, which quantities are drawn, how the initial and
+target SoC are bounded, and what each vehicle requests.
+\where{Section II-B, ``Fleets'', p.~3.}
+\shot{c15.png}
+
+%------------------------------------------------------------------ 16
+\edcomment{Section II-B, p.~3}{``what does requests mean?''}
+\response We now define the \emph{energy request} of a vehicle: the energy needed
+to raise its SoC from the initial to the target value, i.e., their difference
+times the battery capacity. A request is capped at the energy that the charger
+can deliver during the dwell time, so every request is physically feasible.
+For the recorded sessions, the delivered energy of the session is its request.
+\where{Section II-B, ``Fleets'', p.~3.}
+\shot{c16.png}
+
+%------------------------------------------------------------------ 17
+\edcomment{Section II-B, p.~3}{``not clear. It is also not comlete'' (on ``as part
+of the environment,'').}
+\response The sentence has been completed and clarified: the drivers' response
+to price belongs to the simulated environment, not to the controller; the
+controller influences it through the price but cannot decide it.
+\where{Section II-B, ``Driver response'', p.~3.}
+\shot{c17.png}
+
+%------------------------------------------------------------------ 18
+\edcomment{Section II-B, p.~3}{``what does execution price mean?''}
+\response We now define it: the \emph{execution price} $p_k$ is the retail price
+(\euro/kWh) that aggregator $k$ offers for the energy charged in the current
+dispatch interval; Level~2 chooses it inside the price corridor set by
+Level~1.
+\where{Section II-B, ``Driver response'', p.~3.}
+\shot{c18.png}
+
+%------------------------------------------------------------------ 19
+\edcomment{Section II-B, p.~3}{``difficult to understand'' (deadline rule).}
+\response The rule is now explained in two steps. First its purpose: a vehicle
+that can no longer wait charges at any price. Then the condition: this applies
+when its remaining need $e_i$ exceeds 70\% of the energy that the charger can
+still supply before departure, i.e., $e_i>0.7\,\bar c\,h_i$, with $h_i$ the
+hours to departure.
+\where{Section II-B, ``Driver response'', p.~3.}
+\shot{c19.png}
+
+%------------------------------------------------------------------ 20
+\edcomment{Section II-B, p.~3}{``One big sentence and a reader can loose the key
+message while finishing reading the complete sentence''.}
+\response The list of metrics has been rewritten as short sentences, one per
+metric. The violation rate now has its own definition and equation (see
+Comment 29).
+\where{Section II-B, ``Metrics'', p.~3.}
+\shot{c20.png}
+
+%------------------------------------------------------------------ 21
+\edcomment{Fig.~1, p.~3}{``what does it mean?'' and ``is it a data processing
+mechanism? if so, please rewrite accordingly''.}
+\response Fig.~1 shows the workflow of the study, i.e., how the public data are
+processed from simulation and training to evaluation and the reported results.
+The caption has been rewritten accordingly: ``Workflow of the study, from the
+public input data to the reported results. A single script executes all stages
+in sequence, so every reported number can be regenerated.''
+\where{Caption of Fig.~1, p.~3.}
+\shot{c21.png}
+
+%------------------------------------------------------------------ 22
+\edcomment{Section III-A, p.~3}{``reference of this equation?'' (Level-1 reward).}
+\response The reward is not taken from the literature; it was designed for this
+problem. We now state this and explain its structure: it is a weighted sum of
+the quantities that the operator wants to keep small, each divided by 100 to
+bring hourly costs and energies to order one, and the voltage terms dominate
+whenever a deficit occurs (a deficit of 0.01\,p.u.\ costs 12 reward units).
+\where{Section III-A, p.~4.}
+\shot{c22.png}
+
+%------------------------------------------------------------------ 23
+\edcomment{Section III-A, p.~4}{``60 minutes or hourly'' (with ``hourly''
+struck out).}
+\response Accepted. The heading now reads ``Level~1: Price Corridor (PPO,
+60~min)'', and the same notation is used in Fig.~2 and Table II.
+\where{Heading of Section III-A and Fig.~2, p.~4; Table II, p.~2.}
+\shot[0.98]{c23b.png}
+
+%------------------------------------------------------------------ 24
+\edcomment{Section III, p.~4}{``Have you done any ablation study on these
+time-scale? What if you consider only hourly or hourly and 15 minutes?''}
+\response We added the requested timescale ablation (three seeds, S3 and S5).
+\begin{itemize}
+\item \emph{Hourly only} (pricing and dispatch both every 60~min, no 60-s
+level): violations of 0.23\% (S3) and 1.21\% (S5) of the steps, and service
+quality falls to 0.983, because a vehicle that arrives or becomes urgent within
+the hour must wait for the next decision.
+\item \emph{Hourly and 15~min} (no 60-s level, ``No Level~3 (trained)''):
+service quality is restored and the S5 violation rate falls to 0.71\%; only
+the 60-s level removes the violations.
+\item \emph{15-min pricing} (``Single timescale''): no resolved cost benefit,
+since day-ahead prices change hourly.
+\end{itemize}
+\where{New row in Table XII (p.~9) and a new paragraph in Section V-D (p.~6).}
+\shot{c24.png}
+\shot{c24b.png}
+
+%------------------------------------------------------------------ 25
+\edcomment{Section III-C, p.~5}{``how did selection was made?'' (on ``at most 8
+power flows (+12 when curtailing)'').}
+\response The two limits bound the computation of one 60-s step. We checked them
+against the power flows that each activation actually used: at nominal load
+(S3 and S5), no activation needed more than 6 power flows with reactive power
+alone (limit 8) or more than 11 with curtailment (limit 20), and every
+activation restored the voltage target. Only the stress test S7, in which
+violations remain, reached the limit of 20. The justification is stated in
+Section III-C and the measured statistics in Section V-D.
+\where{Section III-C (p.~5) and Section V-D (p.~8).}
+\shot{c25.png}
+
+%------------------------------------------------------------------ 26
+\edcomment{Section IV, p.~5}{Suggested rewording: ``Scenarios S1, S2, S3, and S5
+represent different levels of electric vehicle (EV) penetration.''}
+\response Accepted (the abbreviation EV is already defined in Section I).
+\where{Section IV, p.~5.}
+\shot{c26.png}
+
+%------------------------------------------------------------------ 27
+\edcomment{Section IV, p.~5}{``Time of Use (TOU)''.}
+\response Accepted: the abbreviation is defined at first use in Section I and
+again where the baseline is introduced.
+\where{Section I (p.~1) and Section IV (p.~5).}
+\shot{c27.png}
+
+%------------------------------------------------------------------ 28
+\edcomment{Table V, p.~6}{``Better to state about the table instead of a case or
+scenario name''.}
+\response The captions now describe the content of each table first. For
+example, Table V is now ``Cost, Service and Voltage Metrics of All Methods in
+the Main Case (S3, \ldots)''. The captions of Tables VI, X, XII and XIII
+were revised in the same way.
+\where{Captions of Tables V, VI, X, XII and XIII.}
+\shot[0.98]{c28.png}
+
+%------------------------------------------------------------------ 29
+\edcomment{Section V-A, p.~6}{``this is an unusual word. The violation is 3.99\%,
+does it mean actual value will be Nominal voltage +/- 0.0399? It is not
+clear.'' and ``how was the violation calculated?''}
+\response ``Floor'' has been replaced by ``lower voltage limit'' throughout. The
+violation rate is now defined by an equation, Eq.~(3): the percentage of the
+$T=1440$ steps of 60~s in a day during which at least one bus voltage is below
+the lower voltage limit of 0.95\,p.u. It measures duration, not depth: 3.99\%
+means that at least one bus was below 0.95\,p.u.\ for about 58~min of the day,
+not that the voltage deviated by 3.99\%. The depth is reported separately by
+the daily minimum voltage $V^{\min}$.
+\where{Section II-B, Eq.~(3) (p.~3); Section V-A (p.~6).}
+\shot{c29.png}
+\shot{c29b.png}
+
+%------------------------------------------------------------------ 30
+\edcomment{Section V-A, p.~6}{``not clear'' (on ``Table VI views S3 from this
+side.'').}
+\response The sentence has been replaced by a direct statement of what the table
+contains: ``Table VI reports the grid-side quantities of the main case.''
+\where{Section V-A, p.~6.}
+\shot{c30.png}
+
+%------------------------------------------------------------------ 31
+\edcomment{Table XIII, p.~8}{``The system is relatively smaller compared to the
+actual distribution network. How would the proposed method can be generalized
+for the larger system?''}
+\response We added a larger test system: the 141-bus feeder of Khodr et al.\
+(ref.\ [39]) with 20 aggregators, 1200 households and 960 EVs, four times the
+aggregators and fleet of the main case. The policies trained on the 33-bus
+feeder were applied without retraining. Uncoordinated charging violates the
+lower voltage limit in 0.26\% of the steps; the voltage layer removes the
+violations of every rule-based method, and the nested controller has none. It
+costs 30.9\% less than uncoordinated charging and 4.3\% more than the
+price-aware heuristic, about the same margins as on the 33-bus feeder. One
+simulated day of the nested controller takes about 1.3~s on one CPU core,
+whereas the LP-OPF needs about 6~min per day on this feeder (20~s on the
+33-bus feeder) and was therefore not run for all test days.
+\where{New last row of Table XIII (p.~9) and a new paragraph in Section V-D
+(p.~7).}
+\shot{c31.png}
+\shot{c31b.png}
+
+%------------------------------------------------------------------ 32
+\edcomment{Section VI, p.~9}{``why?'' (on ``the nested design is therefore not a
+way to beat optimization on cost but a way to keep learned components where
+they help'').}
+\response We now give the reason. When departures and needs are known, charging
+each vehicle in its own cheapest intervals is already close to the cost
+optimum: the price-aware heuristic is within 1.3\% of the perfect-foresight
+LP-OPF at S3, so little cost remains for a learned policy to recover. The
+nested controller also dispatches an aggregate set point by laxity rather than
+by each vehicle's cheapest intervals, and it sets prices that some drivers
+decline; both raise the energy cost slightly.
+\where{Section VI, p.~8.}
+\shot{c32.png}
+
+%------------------------------------------------------------------ 33
+\edcomment{Section VI, p.~9}{``better to change this with a commonly use word in
+the literature'' (on ``floor'').}
+\response Accepted. ``Floor'' has been replaced by ``lower voltage limit''
+everywhere in the manuscript, in line with the ANSI C84.1 service range.
+\where{Throughout; for example Section VI, p.~8.}
+\shot{c33.png}
+\shot{c33b.png}
+
+%------------------------------------------------------------------ 34
+\edcomment{Section VI, p.~9}{Punctuation marks: insert ``;'', delete ``and'',
+insert ``,''.}
+\response Accepted: ``\ldots suffices; otherwise, it sheds EV power.''
+\where{Section VI, p.~9.}
+\shot{c34.png}
+
+%------------------------------------------------------------------ 35
+\edcomment{Section VI, p.~9}{``?'' (on ``Three points qualify it.'').}
+\response The sentence has been replaced by ``Three conditions limit the scope
+of this statement.'', followed by the three conditions.
+\where{Section VI, p.~9.}
+\shot{c35.png}
+
+%------------------------------------------------------------------ 36
+\edcomment{Section VI, p.~9}{``?'' and ``How? Because IEEE Benchmark systems are
+3 phases.'' (on ``radial and single-phase equivalent'').}
+\response We agree that ``single-phase equivalent'' was imprecise. The IEEE
+33- and 69-bus benchmarks describe balanced three-phase feeders: the data give
+one series impedance per line section and the total three-phase load of each
+bus. A balanced three-phase network is solved exactly by its per-phase
+(positive-sequence) equivalent, which we use. This is now stated in Section
+II-A. In Section VI we explain the limitation: real residential feeders are
+unbalanced, because single-phase chargers and households load the phases
+unequally; on such a feeder the sensitivity that Level~3 measures, and the
+correction itself, would have to be computed per phase.
+\where{Section II-A (p.~2) and Section VI (p.~9).}
+\shot{c36.png}
+\shot{c36b.png}
+
+%------------------------------------------------------------------ 37
+\edcomment{References, p.~9}{``Most of the references are quite old. Newer
+reference is expected''.}
+\response We added recent references and removed several older ones that were
+not essential. Fourteen of the 39 references are now from 2023--2026,
+including [1], [9]--[18] and [22]--[24], on learned EV pricing, voltage-aware
+and grid-aware scheduling, physics-informed and hierarchical reinforcement
+learning, multi-timescale Volt-VAR control and reactive-power support from EV
+chargers. They are discussed in the related-work part of Section I.
+\where{Section I (pp.~1--2) and the reference list (p.~10).}
+\shot{c37.png}
+\shot{c37b.png}
+
+%------------------------------------------------------------------ 38
+\edcomment{Conclusion, p.~9}{``How would you generalize your approach for a
+larger system?''}
+\response In addition to the 141-bus experiment (Comment 31), a new
+``Scalability'' paragraph explains why the design extends to larger systems:
+Level~3 needs only voltage measurements and power-flow solutions, whose cost
+grows linearly with the number of buses of a radial feeder; the shared Level-2
+actor serves any number of aggregators without retraining; and no level solves
+an optimization problem over all vehicles. Systems with several feeders remain
+to be tested, which we state.
+\where{Section VI, ``Scalability'', p.~9.}
+\shot{c38.png}
+\shot{c38b.png}
+
+\end{document}
