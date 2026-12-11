@@ -482,9 +482,12 @@ def table_hyper(cfg: dict, path: pathlib.Path) -> None:
              f"per episode); residual scale $\\rho$ {l2.get('residual_scale', 1.0)}"),
         ("Multiplier", f"$K_p$ {rn['kp']}, $K_i$ {rn['ki']}, EMA weight $\\alpha$ {rn['ema']}, "
                        f"$\\omega\\in[{rn['w_min']}, {rn['w_max']}]$, $|K_i\\textstyle\\sum\\varepsilon|\\le{max(abs(rn['w_min']), abs(rn['w_max']))}$"),
+        ("Training", f"{t['episodes']} episodes; curriculum window {cfg['curriculum']['window']}"),
         ("Baselines", "same networks, learning rates, episodes and curriculum; safe RL: "
                       f"$\\gamma$ {d['gamma']}, cost limit {lag['cost_limit']:g}, dual step {lag['lr_dual']:g} "
                       f"(PPO-Lag.), KL radius {cpo['delta_kl']:g} (CPO)"),
+        ("Level 3", f"$\\delta$ {cfg['voltage']['correction_margin']} p.u., $S_i$ {cfg['reactive_power']['s_rated_kva']:g}\\,kVA, "
+                    f"$\\le${cfg['voltage']['max_correction_iters']} (+{cfg['voltage']['max_fallback_iters']} when curtailing) power flows"),
     ]
     lines = [r"\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.68\columnwidth}@{}}", r"\toprule"]
     lines += [f"{a} & {b} \\\\" for a, b in rows]
@@ -527,7 +530,7 @@ def figures(s, d, out):
     from .diagrams import FONT
     plt.rcParams.update({**FONT, "font.size": 8, "axes.linewidth": 0.6, "axes.edgecolor": "#52514e",
                          "xtick.color": "#52514e", "ytick.color": "#52514e"})
-    fig, axes = plt.subplots(1, 2, figsize=(7.16, 2.0))
+    fig, axes = plt.subplots(1, 2, figsize=(7.16, 1.7))
     x = np.array([p for _, p in PEN])
 
     def line(ax, m, metric, lw=1.1):
@@ -627,7 +630,7 @@ def fig_profile(prof, out):
     from .diagrams import FONT
     plt.rcParams.update({**FONT, "font.size": 8, "axes.linewidth": 0.6, "axes.edgecolor": "#52514e",
                          "xtick.color": "#52514e", "ytick.color": "#52514e"})
-    fig, ax = plt.subplots(1, 3, figsize=(7.16, 1.85), gridspec_kw={"width_ratios": [1.25, 1.15, 0.8]})
+    fig, ax = plt.subplots(1, 3, figsize=(7.16, 1.55), gridspec_kw={"width_ratios": [1.25, 1.15, 0.8]})
     ticks = [12, 18, 24, 30, 36]
     for m in ("uncoordinated", "price_aware+L3", "nested"):
         if m in prof:

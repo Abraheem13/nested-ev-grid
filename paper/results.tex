@@ -29,7 +29,7 @@ S1, S2, S3 and S5% claim: l3_zero_viol_rules_nominal
 \GSavingNestedUncSThree\% less than uncoordinated charging and
 \GGapNestedPaSThree\% more than the price-aware heuristic,% claim: pa_cheaper_than_nested_all_main
 \ with no violations% claim: nested_zero_viol_nominal
-\ and a retail price of \euro\GNestedSThreeRetail/kWh. It is the cheapest
+\ It is the cheapest
 learned controller,
 \GSavingNestedBestLearnedSThree\% below the best learned baseline
 (\GBestLearnedSThree).% claim: nested_cheapest_learned_main
@@ -46,24 +46,19 @@ learned controller,
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{generated/fig_profile.pdf}
-\caption{Operation on a representative S3 test day (\GProfileDay, the day with the median cost of uncoordinated charging; nested controller of training seed~0) at 60-s resolution. (a) Aggregate EV charging power and day-ahead price, (b) lowest bus voltage (uncoordinated charging with and without Level~3 coincide except where Level~3 acts), and (c) reactive power injected by Level~3 under uncoordinated charging; the heuristic and the nested controller need none on this day.}% claim: profile_coordinated_no_l3
+\caption{Operation on a representative S3 test day (\GProfileDay, the day with the median cost of uncoordinated charging; nested controller of training seed~0) at 60-s resolution. (a) Aggregate EV charging power and day-ahead price, (b) lowest bus voltage, and (c) reactive power injected by Level~3 under uncoordinated charging; the heuristic and the nested controller need none on this day.}% claim: profile_coordinated_no_l3
 \label{fig:profile}
 \end{figure*}
 
-For a distribution operator, peaks and corrective effort matter as much as
-cost. Table~\ref{tab:grid} therefore reports the grid-side quantities of the
-main case: load peaks, reactive energy, curtailment and the number of power
-flows. The nested controller lowers
+Table~\ref{tab:grid} reports the grid-side quantities of the main case. The nested controller lowers
 the mean daily peak of the feeder load by \GPeakFeederRedNestedUncSThree\%
 relative to uncoordinated charging and by \GPeakFeederRedNestedPaSThree\%
 relative to the price-aware heuristic.% claim: nested_lower_peak_feeder_than_unc_pa_S3
-\ Level~3 is cheap to run: it adds \GPfOverheadNestedSThree\% to the
-\GPfBaseSThree{} power flows per day of the nested controller and at most
-\GPfOverheadMaxSThree\% for any method (the TOU timer).% claim: tou_l3_most_pf_S3
+\ Level~3 adds \GPfOverheadNestedSThree\% to the \GPfBaseSThree{} power flows
+per day of the nested controller and at most \GPfOverheadMaxSThree\% for any
+method.% claim: tou_l3_most_pf_S3
 \ Fig.~\ref{fig:profile} shows one representative test day. Uncoordinated
-charging starts on arrival and peaks at a higher price than the nested
-controller,% claim: profile_nested_peak_off_price_peak
-\ and drops the lowest bus voltage to \GProfileVminUncoordinated~p.u.% claim: profile_unc_violates
+charging drops the lowest bus voltage to \GProfileVminUncoordinated~p.u.% claim: profile_unc_violates
 \ With Level~3 attached, injections of up to \GProfileQMax~kvar in
 \GProfileQStepsPct\% of the steps keep it at \GProfileVminUncoordinatedLThree~p.u.
 without curtailment.% claim: profile_unc_l3_keeps_floor
@@ -82,9 +77,19 @@ injection.% claim: profile_coordinated_no_l3
 \end{table*}
 
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{generated/fig_scenarios.pdf}
+\caption{(a) Mean daily energy cost relative to that of the perfect-foresight LP-OPF with Level~3 (95\% bootstrap intervals), and (b) violation rate of the controllers without Level~3 (symmetric-log axis), across S1, S2, S3 and S5. The nested controller and every ``+L3'' controller have no violations in these scenarios.}% claim: nested_zero_viol_nominal
+% claim: l3_zero_viol_rules_nominal
+% claim: l3_zero_viol_learned_nominal
+\label{fig:scenarios}
+\end{figure*}
+
 \subsection{Penetration, Base-Load Deviation and Statistical Comparison}
 \label{sec:res-scen}
-Table~\ref{tab:scenarios} extends the comparison to S1--S5. Without Level~3, violations of uncoordinated and TOU charging
+Table~\ref{tab:scenarios} and Fig.~\ref{fig:scenarios} extend the comparison
+to S1--S5. Without Level~3, violations of uncoordinated and TOU charging
 grow with penetration, up to \GViolUncMax\% and \GViolTouMax\%.% claim: tou_violates_main
 \ Without base-load deviation (S1, S2, S3, S5) the nested controller and
 every ``+L3'' method record no violations.% claim: nested_zero_viol_nominal
@@ -101,16 +106,34 @@ heuristic, and it stays below every learned baseline by at least
 \GSavingNestedBestLearnedMin\%.% claim: nested_cheapest_learned_main
 
 
-Differences of a few percent need a significance test. We test the paired
-daily differences at S3 between the nested controller and every baseline with
-Level~3 attached.
+\begin{table}[t]
+\centering
+\caption{Paired Comparison at S3 With the Baselines With Level~3 ($\Delta$: Nested Minus Baseline, 95\% Bootstrap Interval; Days: Days of \GEvalDays{} on Which Nested Is Cheaper; Wilcoxon Tests, Holm Over \GHolmFamily{} Comparisons per Metric)}
+\label{tab:stats}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\input{generated/tab_stats.tex}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Learned Methods at S3: Mean Daily Cost, Its Standard Deviation Over \GTrainSeedsWordCap{} Training Seeds, Service Quality and Training Time per Seed (One CPU Core)}
+\label{tab:learned}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\input{generated/tab_learned.tex}
+\end{table}
+
+Table~\ref{tab:stats}
+tests the paired daily differences at S3 between the nested controller and
+every baseline with Level~3 attached.
 The cost differences to uncoordinated charging and to every learned baseline
 are significant after Holm correction,% claim: nested_sig_cheaper_all_learned_S3
 \ and so is the cost premium relative to the price-aware heuristic% claim: nested_sig_costlier_than_price_aware_L3_S3
 \ and the LP-OPF.% claim: nested_sig_costlier_than_lp_opf_L3_S3
 \ Service-quality differences are at most \GSqDiffAbsmaxSThree{} in absolute
 terms.
-\ Over the training seeds, the standard
+\ Over the training seeds (Table~\ref{tab:learned}), the standard
 deviation of the nested controller's mean daily cost is
 \euro\GSeedStdNestedSThree, against
 \euro\GSeedStdLearnedMinSThree--\GSeedStdLearnedMaxSThree{} for the learned
@@ -120,7 +143,7 @@ baselines.% claim: seed_std_nested_smallest_S3
 
 \begin{table}[t]
 \centering
-\caption{Level-3 Stress Tests and Rooftop PV (S6: No Charging 19:00--20:00; S7: 360 Vehicles, $S_i=\GSRatedSSeven$\,kVA; S8: S3 With PV Generation and Forecast Error). Viol.\ in \%; $V^{\min}$: Mean Daily Minimum Voltage (p.u.); Curt.\ and Unmet in kWh per Day; Cost in \euro{} per Day}
+\caption{Level-3 Stress Tests (S6, S7) and Rooftop PV With Forecast Error (S8). Viol.\ in \%; $V^{\min}$: Mean Daily Minimum Voltage (p.u.); Curt.\ and Unmet in kWh per Day; Cost in \euro{} per Day}
 \label{tab:stress}
 \footnotesize
 \setlength{\tabcolsep}{2.6pt}
@@ -137,9 +160,7 @@ except the perfect-foresight LP-OPF keep some violations.% claim: s7_only_lp_zer
 \ The nested controller curtails
 \GReductionCurtNestedPaSSeven\% less energy than the price-aware heuristic,% claim: nested_less_curtailment_than_pa_S7
 \ leaves \GReductionUnmetNestedPaSSeven\% less energy undelivered% claim: nested_less_unmet_than_pa_S7
-\ and has \GReductionViolNestedPaSSeven\% fewer violations;% claim: nested_fewer_viol_than_pa_S7
-\ its service quality is \GNestedSSevenSq{} against
-\GPriceAwareLThreeSSevenSq.% claim: nested_higher_sq_than_pa_S7
+\ and has \GReductionViolNestedPaSSeven\% fewer violations.% claim: nested_fewer_viol_than_pa_S7
 \ The price is energy cost: \euro\GNestedSSevenCost{} against
 \euro\GPriceAwareLThreeSSevenCost{} per day.% claim: pa_cheaper_than_nested_S7
 
@@ -148,9 +169,7 @@ forecast (Section~\ref{sec:metrics}). PV lowers the midday load but not the
 evening load, so the voltage problem of EV charging remains: uncoordinated
 charging still violates the lower voltage limit in
 \GUncoordinatedSEightViol\% of the steps% claim: pv_unc_violates
-\ (\GUncoordinatedSThreeViol\% without PV).% claim: pv_unc_viol_close_to_S3
-\ The household load with PV but without EVs causes no violation,% claim: pv_noev_zero_viol
-\ and no bus voltage exceeds \GPvVmax~p.u., which is below the $1.05\pu$
+\ No bus voltage exceeds \GPvVmax~p.u., which is below the $1.05\pu$
 upper limit.% claim: pv_no_overvoltage
 \ With Level~3 attached, every rule-based method, including the LP-OPF that
 plans with the erroneous PV forecast, has no violations,% claim: pv_l3_zero_viol_rules
@@ -161,32 +180,34 @@ less than uncoordinated charging and \GGapNestedPaSEight\% more than the
 price-aware heuristic.% claim: pv_nested_between_pa_and_unc
 
 
-To see where these differences come from, we evaluate three partial
-configurations with Level~3 active: the plan without learning, learned prices
-with plan dispatch, and learned dispatch with a flat tariff.
+\begin{table}[t]
+\centering
+\caption{Contribution of the Learned Levels (Level~3 Active). Plan: Planning Prior Without Learning; Prices Only: Learned Prices, Plan Dispatch; Dispatch Only: Learned Dispatch, Flat Tariff. Units as in Table~\ref{tab:stress}}
+\label{tab:decomp}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\input{generated/tab_decomp.tex}
+\end{table}
+
+To see where these differences come from, Table~\ref{tab:decomp} separates
+the learned levels.
 Executed without learning, the plan costs
 \GDecompCostVsPlanAbsPriceAwareLThreeSThree\% more at S3 than the per-vehicle
-price-aware heuristic,% claim: decomp_price_aware_L3_cheaper_than_plan_S3
-\ because the aggregate set point is filled least-laxity-first rather than by
-each vehicle's own cheapest slots. Relative to the plan, learned prices alone
+price-aware heuristic.% claim: decomp_price_aware_L3_cheaper_than_plan_S3
+\ Relative to the plan, learned prices alone
 raise the S3 cost by \GDecompCostVsPlanAbsNestedPlanpriceSThree\%,% claim: decomp_nested_planprice_costlier_than_plan_S3
 \ learned dispatch alone by \GDecompCostVsPlanAbsNestedFlatpriceSThree\%,% claim: decomp_nested_flatprice_costlier_than_plan_S3
 \ and the full controller by \GDecompCostVsPlanAbsNestedSThree\%:% claim: decomp_nested_costlier_than_plan_S3
 \ at nominal load, learning does not lower the cost. Under stress, the lower
 unmet energy needs no learning: the plan executed least-laxity-first leaves \GReductionUnmetPlanPaSSeven\% less energy
-undelivered than the per-vehicle heuristic in S7,% claim: plan_less_unmet_than_pa_S7
-\ and the full controller leaves about as much undelivered as the plan
-(\GNestedSSevenUnmet{} against
-\GDecompPlanLThreeSSevenResidentialIeeeThreeThreeTestUnmet~kWh per day).% claim: decomp_nested_more_unmet_than_plan_S7
+undelivered than the per-vehicle heuristic in S7.% claim: plan_less_unmet_than_pa_S7
 \ The lower curtailment comes from learning: the full controller curtails
-\GDecompCurtVsPlanNestedSSeven\% less energy than the plan,% claim: decomp_nested_less_curt_than_plan_S7
-\ learned dispatch alone \GDecompCurtVsPlanNestedFlatpriceSSeven\% less% claim: decomp_nested_flatprice_less_curt_than_plan_S7
-\ and learned prices alone \GDecompCurtVsPlanNestedPlanpriceSSeven\% less.% claim: decomp_nested_planprice_less_curt_than_plan_S7
+\GDecompCurtVsPlanNestedSSeven\% less energy than the plan.% claim: decomp_nested_less_curt_than_plan_S7
 
 
 \begin{table}[t]
 \centering
-\caption{Ablations of the Controller's Components and Timescales at S3 and S5, \GAuxSeedsWordCap{} Training Seeds Each (Complete Framework on the Same Seeds). Cost in \euro, Viol.\ in \%; --: Not Evaluated}
+\caption{Ablations of the Controller's Components and Timescales at S3 and S5, \GAuxSeedsWordCap{} Training Seeds Each. Cost in \euro, Viol.\ in \%; --: Not Evaluated}
 \label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{2.5pt}
@@ -218,22 +239,7 @@ by at most \GAblOverlapDeltaMax\%, within the seed spread;% claim: abl_abl_propo
 % claim: abl_abl_no_l1_seed_overlap_S5
 \ without Level~1 the S3 cost is even \GAblDeltaCostAbsAblNoLOneSThree\%
 lower,% claim: abl_abl_no_l1_cheaper_S3
-\ so we attribute no cost benefit to the hourly price level. Without the
-curriculum the cost is lower by \GAblDeltaCostAbsAblNoCurriculumSThree\% (S3)
-and \GAblDeltaCostAbsAblNoCurriculumSFive\% (S5), a resolved
-difference.% claim: abl_abl_no_curriculum_cheaper_S3
-% claim: abl_abl_no_curriculum_cheaper_S5
-% claim: abl_abl_no_curriculum_seed_separated_S3
-% claim: abl_abl_no_curriculum_seed_separated_S5
-\ Without the behavioral model every driver accepts, which raises service
-quality% claim: abl_no_behavior_higher_sq_S3
-\ and lowers the cost by \GAblDeltaCostAbsAblNoBehaviorSThree\%:% claim: abl_abl_no_behavior_cheaper_S3
-\ price response constrains the controller. A policy trained without Level~3
-violates the lower voltage limit in
-\GAblNoLThreeNestedNoLThreeSThreeResidentialIeeeThreeThreeTestViol\% of the
-steps,% claim: abl_no_l3_violates_S3
-\ and removing Level~3 from the trained controller at test time gives
-\GAblationNestedNoLThreeSThreeResidentialIeeeThreeThreeTestViol\%.% claim: ablation_violates_S3
+\ so we attribute no cost benefit to the hourly price level.% claim: ablation_violates_S3
 
 Three rows of Table~\ref{tab:ablation} isolate the timescales. With pricing
 and dispatch both every \SI{60}{min} and no 60-s level, the controller
@@ -252,13 +258,12 @@ restores the service quality and, at S5, lowers the violation rate to
 \ only the 60-s level removes the violations. Acting on prices every
 \SI{15}{min} instead of every \SI{60}{min} (``Single timescale'') brings no
 resolved benefit: day-ahead prices change hourly, so a faster price level has
-nothing new to react to. The cost differences of the 60-min configuration lie
-within the seed spread.% claim: abl_abl_hourly_seed_overlap_S3
+nothing new to react to.% claim: abl_abl_hourly_seed_overlap_S3
 % claim: abl_abl_hourly_seed_overlap_S5
 
 \begin{table}[t]
 \centering
-\caption{Generalization to Other Feeders, Fleets, Years and a Larger System at 80\% Penetration (\GAuxSeedsWordCap{} Training Seeds). Unc.: Uncoordinated; PA: Price-Aware Heuristic; LP$^\ast$: Perfect-Foresight LP-OPF. $^\dagger$\GLargeAgg{} Aggregators, \GLargeHouseholds{} Households; Policies Trained on the 33-Bus Feeder, Not Retrained (\GTrainSeedsWordCap{} Seeds); LP-OPF Not Run (See Text)}
+\caption{Generalization to Other Feeders, Fleets, Years and a Larger System at 80\% Penetration (\GAuxSeedsWordCap{} Training Seeds). PA: Price-Aware Heuristic. $^\dagger$\GLargeAgg{} Aggregators, \GLargeHouseholds{} Households; Policies Trained on the 33-Bus Feeder, Not Retrained (\GTrainSeedsWordCap{} Seeds); LP-OPF Not Run (See Text)}
 \label{tab:general}
 \footnotesize
 \setlength{\tabcolsep}{2pt}
@@ -267,16 +272,11 @@ within the seed spread.% claim: abl_abl_hourly_seed_overlap_S3
 
 To test transfer beyond the training setting, Table~\ref{tab:general} repeats
 S3 on the 69-bus feeder, on recorded sessions
-from two workplace sites, on 2019 days (with the policies trained on 2023
-days) and on a larger system described below. In every setting the
+from two workplace sites, on 2019 days and on a larger system described below. In every setting the
 nested controller costs \GGenSavingMin\%--\GGenSavingMax\% less than
 uncoordinated charging and \GGenGapMin\%--\GGenGapMax\% more than the
 price-aware heuristic,% claim: general_nested_between_pa_and_unc
 \ with no violations.% claim: general_nested_zero_viol
-\ At JPL the price-aware heuristic is cheaper than the LP-OPF,% claim: gen_pa_cheaper_than_lp_acn_jpl
-\ a reference, not a bound. At the workplace sites even uncoordinated
-charging has no violations at Caltech% claim: gen_unc_zero_viol_acn_caltech
-\ and violations in at most \GGenUncViolJpl\% of the steps at JPL.
 
 The last row of Table~\ref{tab:general} addresses scale. The
 \GLargeBuses-bus feeder~\cite{khodr2008} serves \GLargeAgg{} aggregators,
@@ -292,20 +292,17 @@ steps;% claim: large_unc_violates
 \ and the nested controller has none.% claim: large_nested_zero_viol
 \ It costs \GLargeSavingNestedUnc\% less than uncoordinated charging and
 \GLargeGapNestedPa\% more than the price-aware heuristic,% claim: large_nested_between_pa_and_unc
-\ about the same margins as on the 33-bus feeder, at a service quality of
-\GLargeNestedSq. One simulated day of the nested controller, with all power
-flows, takes about \GDaySecondsNestedBusOneFourOne\,s on one CPU core
-(\GDaySecondsNestedIeeeThreeThree\,s on the 33-bus feeder). The LP-OPF needs
+\ about the same margins as on the 33-bus feeder. One simulated day of the nested controller, with all power
+flows, takes about \GDaySecondsNestedBusOneFourOne\,s on one CPU core. The LP-OPF needs
 about \GDayMinutesLpBusOneFourOne\,min per day there
 (\GDaySecondsLpIeeeThreeThree\,s on the 33-bus feeder; timed on
 \GLpTimingDaysBusOneFourOne{} days), since its problem grows with the product
 of vehicles, buses and intervals,% claim: large_lp_ten_times_slower
 \ and was not run for all test days.
 
-Finally, Level~3 has two parameters and two iteration limits. Varying the correction margin
+Finally, varying the correction margin
 ($\delta=0.0005$, $0.001$ and $0.002\pu$) and
-the inverter rating ($S_i=10$, 12 and \SI{14}{kVA}, where \SI{10}{kVA}
-emulates chargers with reduced reactive capability) at S3 causes no
+the inverter rating ($S_i=10$, 12 and \SI{14}{kVA}) at S3 causes no
 violations% claim: sens_zero_viol
 \ and changes the cost of the nested controller by at most
 \GSensCostRange\%.% claim: sens_cost_insensitive

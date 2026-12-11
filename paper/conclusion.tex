@@ -9,14 +9,10 @@ settings,% claim: nested_zero_viol_nominal
 \ and, without retraining, a 141-bus feeder with \GLargeFactorWord{} times the
 aggregators and vehicles,% claim: large_nested_zero_viol
 \ and was the cheapest learned controller.% claim: nested_cheapest_learned_main
-\ A price-aware heuristic remained cheaper at nominal load,% claim: pa_cheaper_than_nested_all_main
-\ and a perfect-foresight LP-OPF cheaper still.% claim: lp_cheapest_S3
+\ A price-aware heuristic remained cheaper at nominal load.% claim: pa_cheaper_than_nested_all_main
 \ Under stress beyond the chargers' reactive capability, the controller
-curtailed and left undelivered far less energy than the heuristic;% claim: nested_less_curtailment_than_pa_S7
+curtailed and left undelivered far less energy than the heuristic.% claim: nested_less_curtailment_than_pa_S7
 % claim: nested_less_unmet_than_pa_S7
-\ the lower curtailment came from the learned levels, the lower unmet energy
-from least-laxity-first allocation.% claim: decomp_nested_less_curt_than_plan_S7
-% claim: plan_less_unmet_than_pa_S7
 \ The voltage layer removed the violations of every coordinator we attached it
 to, up to \GPenSFive\% penetration without base-load deviation, at an
 energy-cost change of at most \GLThreeCostChangeMax\%,% claim: l3_negligible_cost_main
@@ -25,9 +21,6 @@ energy-cost change of at most \GLThreeCostChangeMax\%,% claim: l3_negligible_cos
 \ so it belongs in every comparison.
 
 Future work should extend the feeder model to unbalanced three-phase networks
-with service transformers and secondary circuits, learn under uncertain
-departures and needs, calibrate the acceptance model with recorded driver
-responses to dynamic tariffs, compare a lighter design without the learned
-levels, add vehicle-to-grid power and the interaction with tap changers and
-capacitor banks, and validate the voltage layer in hardware-in-the-loop or
-field trials.
+with secondary circuits, learn under uncertain departures and needs, calibrate
+the acceptance model with recorded driver responses and validate the voltage
+layer in hardware-in-the-loop or field trials.

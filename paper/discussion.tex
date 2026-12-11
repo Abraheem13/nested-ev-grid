@@ -3,24 +3,14 @@ price-aware heuristic is cheaper than the nested controller,% claim: pa_cheaper_
 \ and neither the learned prices nor the learned dispatch reduces the cost relative
 to the plan (Section~\ref{sec:res-stress}).% claim: decomp_nested_planprice_costlier_than_plan_S3
 % claim: decomp_nested_flatprice_costlier_than_plan_S3
-\ The learned levels reduce curtailment, which mattered under stress
-(S7);% claim: decomp_nested_less_curt_than_plan_S7
-\ the lower unmet energy under stress comes from least-laxity-first
-allocation, not from learning.% claim: plan_less_unmet_than_pa_S7
-% claim: decomp_nested_more_unmet_than_plan_S7
-\ Learned dispatch needs the plan as a starting point: learned from scratch,
-it is costlier at both penetration levels tested (S3 and
-S5).% claim: abl_abl_no_prior_costlier_S3
-% claim: abl_abl_no_prior_costlier_S5
 \ The reason is structural. When departures and needs are known, charging each
 vehicle in its own cheapest intervals is already close to the cost optimum:
 the heuristic is within \GGapPaLpSThree\% of the perfect-foresight LP-OPF at
 S3,% claim: pa_within_two_pct_of_lp_S3
 \ so little cost remains for a learned policy to recover. The nested
-controller, in turn, pays for two properties that the heuristic lacks: it
-dispatches an aggregate set point by laxity rather than by each vehicle's
+controller also dispatches an aggregate set point by laxity rather than by each vehicle's
 cheapest intervals,% claim: decomp_price_aware_L3_cheaper_than_plan_S3
-\ and it sets prices that some drivers decline.% claim: abl_abl_no_behavior_cheaper_S3
+\ and sets prices that some drivers decline.% claim: abl_abl_no_behavior_cheaper_S3
 \ Its value lies in
 keeping the lower voltage limit at every penetration tested, in its small spread over training seeds and in its
 behavior under stress, not in a lower energy bill than the heuristic.
@@ -34,12 +24,12 @@ First, the inverter rating sets the voltage margin
 that a charger supplies reactive power at any active power, including zero.
 Third, the lower voltage limit is applied at the medium-voltage buses (\SI{12.66}{kV}; \SI{12.47}{kV} on the 141-bus feeder);
 service-transformer and secondary drops, switching transients and sub-cycle
-dynamics are outside the scope, as in any quasi-static study.
+dynamics are outside the scope.
 
 The remaining assumptions bound the generality of the results.
 \emph{Information:} the plan, the learned agents and the heuristic know each
-plugged-in vehicle's departure and need, as in managed-charging programs where
-drivers enter them~\cite{lee2019acn}, but not future arrivals.
+plugged-in vehicle's departure and need, as entered by drivers in
+managed-charging programs~\cite{lee2019acn}, but not future arrivals.
 \emph{Network:} the feeders are radial and balanced. The IEEE benchmarks
 describe three-phase feeders with equally loaded phases, so their per-phase
 equivalent, which we solve, is exact for them. Real residential feeders are
@@ -54,16 +44,13 @@ modeled.
 voltage layer does not depend on it, the value of price signals does.
 \emph{Data:} the residential fleet is synthetic; loads (United States) and
 prices (Netherlands) come from different systems; training and test days share
-the base-load profile; market change is tested only through 2019.
+the base-load profile.
 
-\emph{Scalability.} The test systems are small. Three properties let the
-design extend to larger ones: Level~3 needs only voltage measurements and
-power-flow solutions, whose cost grows linearly with the number of buses of a
-radial feeder; the shared Level-2 actor serves any number of aggregators
-without new parameters or retraining; and no level solves an optimization
-problem over all vehicles. The \GLargeBuses-bus experiment, with
-\GLargeFactorWord{} times the aggregators and vehicles and the policies trained on
-the 33-bus feeder, is consistent with these properties: no violations% claim: large_nested_zero_viol
+\emph{Scalability.} Three properties let the design extend to larger systems:
+Level~3 needs only voltage measurements and power-flow solutions, whose cost
+grows linearly with the number of buses of a radial feeder; the shared Level-2
+actor serves any number of aggregators without retraining; and no level solves
+an optimization problem over all vehicles. The \GLargeBuses-bus experiment is consistent with these properties: no violations% claim: large_nested_zero_viol
 \ and an unchanged cost ranking,% claim: large_nested_between_pa_and_unc
 \ whereas the LP-OPF became too slow to run on all days. Systems with several
-feeders, with one instance of Level~3 per feeder, remain to be tested.
+feeders remain to be tested.
