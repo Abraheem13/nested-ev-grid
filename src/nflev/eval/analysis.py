@@ -369,9 +369,9 @@ def table_setup(cfg, calib, path):
         *([("Larger system", "141-bus feeder, 12.47\\,kV, scale {}; {} aggregators at end buses, {:g}\\,kW each; "
             "{} households".format(fmt(sc["bus141"], 2), ls["aggregators"]["n"], ag["transformer_cap_kw"],
                                    ls["aggregators"]["households"]))] if ls and "bus141" in sc else []),
-        ("Timing", "power flow {:g}\\,s, dispatch {:g}\\,min, pricing {:g}\\,h; day from {:02d}:00; "
+        ("Timing", "power flow {:g}\\,s, dispatch {:g}\\,min, pricing {:g}\\,min; day from {:02d}:00; "
                    "look-ahead {}\\,h".format(sim["resolution_s"], sim["dispatch_interval_s"] / 60,
-                                              sim["pricing_interval_s"] / 3600, EPISODE_START_HOUR["residential"],
+                                              sim["pricing_interval_s"] / 60, EPISODE_START_HOUR["residential"],
                                               sim["price_lookahead_h"])),
     ]
     lines = [r"\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.74\columnwidth}@{}}", r"\toprule",
@@ -481,12 +481,12 @@ def table_hyper(cfg: dict, path: pathlib.Path) -> None:
         ("", f"Gaussian action noise, std {d['noise_start']}$\\to${d['noise_end']} (factor {d['noise_decay']} "
              f"per episode); residual scale $\\rho$ {l2.get('residual_scale', 1.0)}"),
         ("Multiplier", f"$K_p$ {rn['kp']}, $K_i$ {rn['ki']}, EMA weight $\\alpha$ {rn['ema']}, "
-                       f"$\\omega\\in[{rn['w_min']}, {rn['w_max']}]$, $|K_i\\textstyle\\sum e|\\le{max(abs(rn['w_min']), abs(rn['w_max']))}$"),
+                       f"$\\omega\\in[{rn['w_min']}, {rn['w_max']}]$, $|K_i\\textstyle\\sum\\varepsilon|\\le{max(abs(rn['w_min']), abs(rn['w_max']))}$"),
         ("Training", f"{t['episodes']} episodes; curriculum window {cfg['curriculum']['window']}"),
         ("Baselines", "same networks, learning rates, episodes and curriculum; safe RL: "
                       f"$\\gamma$ {d['gamma']}, cost limit {lag['cost_limit']:g}, dual step {lag['lr_dual']:g} "
                       f"(PPO-Lag.), KL radius {cpo['delta_kl']:g} (CPO)"),
-        ("Level 3", f"$\\delta$ {cfg['voltage']['correction_margin']} p.u., $S_i$ {cfg['reactive_power']['s_rated_kva']} kVA, "
+        ("Level 3", f"$\\delta$ {cfg['voltage']['correction_margin']} p.u., $S_i$ {cfg['reactive_power']['s_rated_kva']:g}\\,kVA, "
                     f"$\\le${cfg['voltage']['max_correction_iters']} (+{cfg['voltage']['max_fallback_iters']} when curtailing) power flows"),
     ]
     lines = [r"\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.68\columnwidth}@{}}", r"\toprule"]
@@ -581,7 +581,8 @@ def figures(s, d, out):
             for sc, _ in PEN if row(s, "main", m, sc) is not None]
     if zero:
         axes[1].text(0.02, 0.98, f"Nested and every +L3 controller: {max(zero):.2f}%",
-                     transform=axes[1].transAxes, fontsize=7, va="top", color="#52514e")
+                     transform=axes[1].transAxes, fontsize=7, va="top", color="#52514e", zorder=6,
+                     bbox=dict(facecolor="white", edgecolor="none", pad=1.2))
     axes[1].set_ylabel("Violation rate (%, symlog)")
     axes[1].set_title("(b) Violation rate of controllers without Level 3", fontsize=8, loc="left")
     for ax in axes:

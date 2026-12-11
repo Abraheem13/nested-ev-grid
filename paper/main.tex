@@ -24,17 +24,25 @@
 
 \title{Three-Timescale Nested Control of Residential EV Charging: Learned Pricing and Dispatch With Voltage Support From Charger Reactive Power}
 
-\author{Abraheem~Rashid, Faisal~Iradat, Waseem~Iqbal, Awais Ahmad, Fakhri Alam Khan, and Joel Rodrigues%
-\thanks{(Corresponding author: Waseem Iqbal email(m.waseem@squ.edu.om))}%
+\author{Abraheem~Rashid, Faisal~Iradat, Waseem~Iqbal, Awais~Ahmad, Fakhri~Alam~Khan, and Joel~Rodrigues%
+\thanks{\emph{(Corresponding author: Waseem Iqbal.)}}%
 \thanks{A.~Rashid is with the Department of Computer Science, Brunel University London,
 London, U.K. (e-mail: 2546393@brunel.ac.uk).}%
 \thanks{F.~Iradat is with the Department of Computer Science, Institute of Business
 Administration, Karachi, Pakistan (e-mail: firadat@iba.edu.pk).}%
 \thanks{W.~Iqbal is with the Department of Electrical and Computer Engineering,
-Sultan Qaboos University, Muscat, Oman.}%
-\thanks{Awais Ahmad is with the Department of Cybersecurity and Cryptology, Faculty of Information Technology and Artificial Intelligence, Al-Farabi Kazakh National University, Almaty, Kazakhstan  (e-mail: awais.ahmad@kaznu.edu.kz).}
-\thanks{Fakhri Alam Khan is with the Information and Computer Science Department, King Fahd University of Petroleum and Minerals and Interdisciplinary Research Center of Intelligent Secure Systems (IRC-ISS), King Fahd University of Petroleum and Minerals, 31261, Dhahran, Saudi Arabia. (e-mail: fakhri.khan@kfupm.edu.sa).}
-\thanks{Joel Rodrigues is with the School of Information Science and Engineering, Zhejiang Sci-Tech University (ZSTU), China Artificial Intelligence Research Center (AIRC), Ajman University, Ajman, United Arab Emirates. (e-mail:  joeljr@ieee.org).}
+Sultan Qaboos University, Muscat, Oman (e-mail: m.waseem@squ.edu.om).}%
+\thanks{A.~Ahmad is with the Department of Cybersecurity and Cryptology, Faculty of
+Information Technology and Artificial Intelligence, Al-Farabi Kazakh National
+University, Almaty, Kazakhstan (e-mail: awais.ahmad@kaznu.edu.kz).}%
+\thanks{F.~A.~Khan is with the Information and Computer Science Department and
+the Interdisciplinary Research Center for Intelligent Secure Systems (IRC-ISS),
+King Fahd University of Petroleum and Minerals, Dhahran 31261, Saudi Arabia
+(e-mail: fakhri.khan@kfupm.edu.sa).}%
+\thanks{J.~Rodrigues is with the School of Information Science and Engineering,
+Zhejiang Sci-Tech University (ZSTU), China, and also with the Artificial
+Intelligence Research Center (AIRC), Ajman University, Ajman, United Arab
+Emirates (e-mail: joeljr@ieee.org).}%
 }
 
 \markboth{IEEE Transactions on Vehicular Technology}%
@@ -129,22 +137,24 @@ response and priority rules~\cite{mohsenian2010,ma2013,xu2016priority} scale
 well but do not observe the network; serving vehicles with less laxity
 first~\cite{xu2016priority} underlies our allocation. Deep reinforcement
 learning (RL) has scheduled real-time charging with deep Q-learning and price
-features~\cite{wan2019} and with DDPG~\cite{zhang2020cddpg}, exploited the
+features~\cite{wan2019} and with deep deterministic policy gradient
+(DDPG)~\cite{zhang2020cddpg}, exploited the
 structure of optimal policies in a distribution network~\cite{jin2020},
 coordinated multiple agents~\cite{dasilva2020}, scaled with graph neural
 networks~\cite{orfanoudakis2025} and priced charging
-stations~\cite{zhao2022pricing,lin2024pricing}. Recent schedulers account for
+stations and aggregators~\cite{zhao2022pricing,lin2024pricing}. Recent schedulers account for
 the distribution network through its voltage~\cite{liu2023voltage}, the
 impact of charging on the grid~\cite{rossi2025grid} or physics-informed
 learning under voltage constraints~\cite{orfanoudakis2026pinn}, and combine a
 priority rule with deep RL~\cite{jin2023priority}; EV2Gym~\cite{orfanoudakis2025ev2gym} and
 SustainGym~\cite{yeh2023sustaingym} provide benchmarks and, here, the open
-data. Hierarchical designs coordinate several stations~\cite{saner2022}, pair hierarchical deep RL with model
-predictive control for voltage-aware coordination~\cite{aljabri2026} or
+data. Hierarchical designs coordinate several stations~\cite{saner2022}, pair hierarchical deep RL with
+model-predictive control for voltage-aware coordination~\cite{aljabri2026} or
 regulate voltage on two timescales for flash-charged
 buses~\cite{wang2025flash}; multi-timescale deep RL has also been applied to
-Volt/VAR control~\cite{peng2025multitimescale}. Safe RL handles constraints such as voltage
-limits as expected costs (CPO~\cite{achiam2017} and Lagrangian methods,
+Volt-VAR control~\cite{peng2025multitimescale}. Safe RL handles constraints such as voltage
+limits as expected costs (constrained policy optimization
+(CPO)~\cite{achiam2017} and Lagrangian methods,
 reviewed in~\cite{su2025review}) and has been applied to Volt-VAR
 control~\cite{wang2020voltvar}, active distribution networks~\cite{kou2020},
 stability-constrained~\cite{shi2022stability} and
@@ -189,8 +199,7 @@ The contributions of this paper are as follows.
 \begin{enumerate}
 \item \textbf{A nested three-timescale controller} (Section~\ref{sec:method}):
 a 60-min price-corridor policy trained with proximal policy optimization
-(PPO), a shared 15-min dispatch policy trained with deep deterministic policy
-gradient (DDPG) and a non-learned 60-s voltage layer. The drivers' response to
+(PPO), a shared 15-min dispatch policy trained with DDPG and a non-learned 60-s voltage layer. The drivers' response to
 price is modeled as part of the simulated environment, because the controller
 can influence it but cannot decide it.
 \item \textbf{Plan-residual dispatch that is feasible by construction.}
@@ -216,8 +225,7 @@ loads~\cite{pecanstreet} and ACN-Data sessions~\cite{lee2019acn}. They are
 compared on the same \GEvalDays{} held-out days, and every learned method is
 trained with \GTrainSeedsWord{} seeds. The eight baselines include
 model-predictive control (MPC) with a linear-programming optimal power flow
-(LP-OPF) and perfect foresight, PPO-Lagrangian, constrained policy
-optimization (CPO) and hierarchical RL (HRL). A solar scenario with forecast
+(LP-OPF) and perfect foresight, PPO-Lagrangian, CPO and hierarchical RL (HRL). A solar scenario with forecast
 error and a larger 141-bus feeder extend the study. One command regenerates every number, table and
 figure of the paper, and every qualitative statement is checked against the
 data.
@@ -257,10 +265,10 @@ feeder.% claim: agg_buses_span_impedance_ieee33
 \ A bus with a short path is electrically strong, i.e., its voltage changes
 little with the load; a bus with a long path is weak. Vehicles are assigned to
 the aggregators at random in proportions 0.18, 0.18, 0.19, 0.19 and 0.26, and
-aggregator $k$ serves them through a transformer of rating
-$P^{\mathrm{cap}}_k=\SI{500}{kW}$, a size within the standard range of
-three-phase distribution transformers~\cite{ieee_c5712_34}. The limit is
-active at this rating: the vehicles of the largest aggregator at
+aggregator $k$ serves them through a transformer whose loading is limited to
+$P^{\mathrm{cap}}_k=\SI{500}{kW}$; \SI{500}{kVA} is a standard rating of
+three-phase pad-mounted distribution transformers~\cite{ieee_c5712_34}. The
+limit is active at this value: the vehicles of the largest aggregator at
 \GPenSThree\% penetration could together draw
 \GLargestAggFullPowerSThree\,kW.% claim: transformer_limit_binds_largest_agg
 \ With constant-power loads the radial AC power-flow equations are
@@ -315,15 +323,14 @@ multiplies the forecast by an hourly-persistent error (standard deviation
 \GPvErrorPct\%) and by 60-s noise (\GPvNoisePct\%, passing clouds), both
 clipped to $[0,2]$, and is capped at the installed capacity. Only the LP-OPF
 baseline uses the PV forecast; all other methods see PV only through the
-measured voltages. Wind turbines are rarely connected to residential feeders
-and are not modeled.
+measured voltages. Wind generation is not modeled.
 
 \emph{Fleets.} The main experiments use a synthetic residential fleet. Arrival
 time, dwell time, initial and target state of charge (SoC) and battery
 capacity are drawn independently for each vehicle from the distributions in
 Table~\ref{tab:setup}. The
-initial SoC is clipped to $[0.05,0.9]$: drivers keep a reserve, so a vehicle
-rarely arrives empty, and a vehicle above 0.9 has almost nothing to charge. The target SoC is at least 0.05 above the initial SoC, so
+initial SoC is clipped to $[0.05,0.9]$, which excludes vehicles that arrive
+empty and vehicles that have almost nothing to charge. The target SoC is at least 0.05 above the initial SoC, so
 every vehicle requests energy. The four battery classes are equally likely.
 The \emph{energy request} of a vehicle is the energy needed to raise its SoC
 from the initial to the target value, i.e., their difference times the battery
@@ -430,7 +437,7 @@ r^{(1)}_t={}&-\frac{C_t}{100}-50\,(20\,\Delta V_t)^2-10\,\mathbb{I}[\Delta V_t>0
 &-5\,\frac{U_t}{100}-0.5\,\frac{X_t}{100}+\omega\,\frac{R_t-\lambda^{\mathrm{ref}}E^{\mathrm{del}}_t}{100},
 \label{eq:r1}
 \end{align}
-penalizes energy cost $C_t$, the voltage deficit
+and penalizes the energy cost $C_t$, the voltage deficit
 $\Delta V_t=\max(0,\vlim-V^{\min}_t)$, unmet energy
 $U_t$ of departing vehicles and curtailment $X_t$; the last term, with retail
 revenue $R_t$ and delivered energy $E^{\mathrm{del}}_t$, enforces revenue
@@ -574,8 +581,7 @@ it, so we also attach it to every baseline (``+L3'').
 \label{sec:setup}
 A fair test needs strong alternatives, stressed conditions and many
 independent days. Table~\ref{tab:scendef} defines the scenarios. Scenarios
-S1, S2, S3, and S5 represent different levels of electric vehicle (EV)
-penetration. S4 repeats S3 with an hourly-persistent
+S1, S2, S3 and S5 represent different levels of EV penetration. S4 repeats S3 with an hourly-persistent
 deviation of the base load from its profile (standard deviation 15\%, clipped
 to $\pm40\%$), a forecast error for the LP-OPF, the only method that uses a
 load forecast. Two stress tests probe Level~3: S6 forbids charging between

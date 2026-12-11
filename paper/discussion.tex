@@ -3,7 +3,7 @@ contributes, where the voltage correction applies and what limits the findings.
 
 At nominal load, learning does not beat a well-designed rule on cost: the
 price-aware heuristic is cheaper than the nested controller,% claim: pa_cheaper_than_nested_all_main
-\ and neither the learned prices nor the learned dispatch reduce cost relative
+\ and neither the learned prices nor the learned dispatch reduces the cost relative
 to the plan (Table~\ref{tab:decomp}).% claim: decomp_nested_planprice_costlier_than_plan_S3
 % claim: decomp_nested_flatprice_costlier_than_plan_S3
 \ The learned levels reduce curtailment, which mattered under stress
@@ -38,7 +38,7 @@ limit the scope of this statement.
 First, the inverter rating sets the voltage margin
 (Sections~\ref{sec:res-stress} and~\ref{sec:res-abl}). Second, we assume, as in~\cite{leemput2015},
 that a charger supplies reactive power at any active power, including zero.
-Third, the lower voltage limit is applied at the medium-voltage (\SI{12.66}{kV}) buses;
+Third, the lower voltage limit is applied at the medium-voltage buses (\SI{12.66}{kV}; \SI{12.47}{kV} on the 141-bus feeder);
 service-transformer and secondary drops, switching transients and sub-cycle
 dynamics are outside the scope, as in any quasi-static study.
 

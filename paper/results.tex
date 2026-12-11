@@ -20,8 +20,8 @@ larger system.
 The main case, \GPenSThree\% penetration on the 33-bus feeder (S3), is compared in
 Table~\ref{tab:main}. Uncoordinated charging costs
 \euro\GUncoordinatedSThreeCost{} per day and leaves at least one bus below the
-lower voltage limit in \GUncoordinatedSThreeViol\% of the 60-s steps
-(\eqref{eq:viol}), i.e., for about \GUncViolMinutesSThree\,min per day.% claim: unc_violates_main
+lower voltage limit in \GUncoordinatedSThreeViol\% of the 60-s steps,
+as defined in~\eqref{eq:viol}, i.e., for about \GUncViolMinutesSThree\,min per day.% claim: unc_violates_main
 \ Attaching Level~3 removes every violation of the rule-based methods at
 S1, S2, S3 and S5% claim: l3_zero_viol_rules_nominal
 \ and changes their cost by at most \GLThreeCostChangeMax\%.% claim: l3_negligible_cost_main
@@ -323,7 +323,7 @@ price-aware heuristic,% claim: general_nested_between_pa_and_unc
 \ a reference, not a bound. At the workplace sites even uncoordinated
 charging has no violations at Caltech% claim: gen_unc_zero_viol_acn_caltech
 \ and violations in at most \GGenUncViolJpl\% of the steps at JPL.
-\ At Caltech every method, uncoordinated charging included, delivers a smaller
+At Caltech every method, uncoordinated charging included, delivers a smaller
 share of the requested energy than in any other setting (service quality at
 most \GGenSqCaltechMax).% claim: gen_caltech_sq_lowest_all
 
@@ -336,7 +336,7 @@ applied without retraining: the shared Level-2 actor serves every aggregator
 (the five training identifiers are reused in turn), and Level~1 observes only
 feeder-level quantities. Uncoordinated
 charging violates the lower voltage limit in \GLargeUncViol\% of the
-steps,% claim: large_unc_violates
+steps;% claim: large_unc_violates
 \ Level~3 removes the violations of every rule-based method% claim: large_l3_zero_viol_rules
 \ and the nested controller has none.% claim: large_nested_zero_viol
 \ It costs \GLargeSavingNestedUnc\% less than uncoordinated charging and
