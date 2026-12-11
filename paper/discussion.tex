@@ -1,10 +1,7 @@
-Some conclusions are firmer than others; we discuss what learning
-contributes, where the voltage correction applies and what limits the findings.
-
 At nominal load, learning does not beat a well-designed rule on cost: the
 price-aware heuristic is cheaper than the nested controller,% claim: pa_cheaper_than_nested_all_main
 \ and neither the learned prices nor the learned dispatch reduces the cost relative
-to the plan (Table~\ref{tab:decomp}).% claim: decomp_nested_planprice_costlier_than_plan_S3
+to the plan (Section~\ref{sec:res-stress}).% claim: decomp_nested_planprice_costlier_than_plan_S3
 % claim: decomp_nested_flatprice_costlier_than_plan_S3
 \ The learned levels reduce curtailment, which mattered under stress
 (S7);% claim: decomp_nested_less_curt_than_plan_S7
@@ -15,8 +12,7 @@ allocation, not from learning.% claim: plan_less_unmet_than_pa_S7
 it is costlier at both penetration levels tested (S3 and
 S5).% claim: abl_abl_no_prior_costlier_S3
 % claim: abl_abl_no_prior_costlier_S5
-\ The nested design is therefore not a way to beat optimization on cost. The
-reason is structural. When departures and needs are known, charging each
+\ The reason is structural. When departures and needs are known, charging each
 vehicle in its own cheapest intervals is already close to the cost optimum:
 the heuristic is within \GGapPaLpSThree\% of the perfect-foresight LP-OPF at
 S3,% claim: pa_within_two_pct_of_lp_S3
@@ -25,9 +21,7 @@ controller, in turn, pays for two properties that the heuristic lacks: it
 dispatches an aggregate set point by laxity rather than by each vehicle's
 cheapest intervals,% claim: decomp_price_aware_L3_cheaper_than_plan_S3
 \ and it sets prices that some drivers decline.% claim: abl_abl_no_behavior_cheaper_S3
-\ The design is instead a way to keep learned components where they help
-while planning and physics handle the rest. We state this plainly because it
-is the finding most likely to be misread: the value of the controller lies in
+\ Its value lies in
 keeping the lower voltage limit at every penetration tested, in its small spread over training seeds and in its
 behavior under stress, not in a lower energy bill than the heuristic.
 

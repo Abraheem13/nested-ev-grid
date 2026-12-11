@@ -482,12 +482,9 @@ def table_hyper(cfg: dict, path: pathlib.Path) -> None:
              f"per episode); residual scale $\\rho$ {l2.get('residual_scale', 1.0)}"),
         ("Multiplier", f"$K_p$ {rn['kp']}, $K_i$ {rn['ki']}, EMA weight $\\alpha$ {rn['ema']}, "
                        f"$\\omega\\in[{rn['w_min']}, {rn['w_max']}]$, $|K_i\\textstyle\\sum\\varepsilon|\\le{max(abs(rn['w_min']), abs(rn['w_max']))}$"),
-        ("Training", f"{t['episodes']} episodes; curriculum window {cfg['curriculum']['window']}"),
         ("Baselines", "same networks, learning rates, episodes and curriculum; safe RL: "
                       f"$\\gamma$ {d['gamma']}, cost limit {lag['cost_limit']:g}, dual step {lag['lr_dual']:g} "
                       f"(PPO-Lag.), KL radius {cpo['delta_kl']:g} (CPO)"),
-        ("Level 3", f"$\\delta$ {cfg['voltage']['correction_margin']} p.u., $S_i$ {cfg['reactive_power']['s_rated_kva']:g}\\,kVA, "
-                    f"$\\le${cfg['voltage']['max_correction_iters']} (+{cfg['voltage']['max_fallback_iters']} when curtailing) power flows"),
     ]
     lines = [r"\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.68\columnwidth}@{}}", r"\toprule"]
     lines += [f"{a} & {b} \\\\" for a, b in rows]
