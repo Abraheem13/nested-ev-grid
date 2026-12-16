@@ -1,0 +1,894 @@
+{
+  "nested_zero_viol_main": {
+    "holds": false,
+    "detail": "max 0.004166666666666667"
+  },
+  "nested_cheapest_learned_main": {
+    "holds": true,
+    "detail": "{\"S1\": 13.44, \"S2\": 13.13, \"S3\": 12.98, \"S4\": 13.07, \"S5\": 12.63}"
+  },
+  "nested_cheaper_than_unc_main": {
+    "holds": true,
+    "detail": "{\"S1\": 30.7, \"S2\": 30.8, \"S3\": 30.75, \"S4\": 31.01, \"S5\": 30.6}"
+  },
+  "nested_cheaper_than_tou_main": {
+    "holds": true,
+    "detail": ""
+  },
+  "nested_cheaper_than_pa_main": {
+    "holds": false,
+    "detail": "{\"S1\": 3.75, \"S2\": 3.96, \"S3\": 4.07, \"S4\": 4.02, \"S5\": 4.28}"
+  },
+  "nested_above_lp_main": {
+    "holds": true,
+    "detail": "{\"S1\": 5.09, \"S2\": 5.25, \"S3\": 5.39, \"S4\": 5.35, \"S5\": 5.37}"
+  },
+  "nested_revenue_neutral_main": {
+    "holds": true,
+    "detail": "{\"S1\": 0.201, \"S2\": 0.201, \"S3\": 0.201, \"S4\": 0.201, \"S5\": 0.201}"
+  },
+  "nested_retail_below_ref_main": {
+    "holds": false,
+    "detail": "{\"S1\": 0.201, \"S2\": 0.201, \"S3\": 0.201, \"S4\": 0.201, \"S5\": 0.201}"
+  },
+  "lp_cheapest_S1": {
+    "holds": true,
+    "detail": "lp_opf"
+  },
+  "pa_cheapest_nonoracle_S1": {
+    "holds": true,
+    "detail": "price_aware"
+  },
+  "lp_cheapest_S2": {
+    "holds": true,
+    "detail": "lp_opf"
+  },
+  "pa_cheapest_nonoracle_S2": {
+    "holds": true,
+    "detail": "price_aware"
+  },
+  "lp_cheapest_S3": {
+    "holds": true,
+    "detail": "lp_opf"
+  },
+  "pa_cheapest_nonoracle_S3": {
+    "holds": true,
+    "detail": "price_aware"
+  },
+  "lp_cheapest_S4": {
+    "holds": true,
+    "detail": "lp_opf"
+  },
+  "pa_cheapest_nonoracle_S4": {
+    "holds": true,
+    "detail": "price_aware"
+  },
+  "lp_cheapest_S5": {
+    "holds": true,
+    "detail": "lp_opf"
+  },
+  "pa_cheapest_nonoracle_S5": {
+    "holds": true,
+    "detail": "price_aware"
+  },
+  "pa_cheaper_than_nested_all_main": {
+    "holds": true,
+    "detail": "{\"S1\": 3.75, \"S2\": 3.96, \"S3\": 4.07, \"S4\": 4.02, \"S5\": 4.28}"
+  },
+  "tou_violates_main": {
+    "holds": true,
+    "detail": ""
+  },
+  "l3_zero_viol_rules_main": {
+    "holds": false,
+    "detail": ""
+  },
+  "unc_violates_main": {
+    "holds": true,
+    "detail": ""
+  },
+  "s6_l3_zero_viol": {
+    "holds": true,
+    "detail": "max 0.0"
+  },
+  "s7_l3_violations_remain": {
+    "holds": true,
+    "detail": "max 0.34861111111111115"
+  },
+  "nested_zero_viol_nominal": {
+    "holds": true,
+    "detail": "max 0.0"
+  },
+  "l3_zero_viol_rules_nominal": {
+    "holds": true,
+    "detail": "max 0.0"
+  },
+  "l3_zero_viol_learned_nominal": {
+    "holds": true,
+    "detail": ""
+  },
+  "s4_l3_violations_only_base_load_days": {
+    "holds": true,
+    "detail": "{}"
+  },
+  "l3_negligible_cost_main": {
+    "holds": true,
+    "detail": "max 0.09794267477583052"
+  },
+  "l3_zero_viol_learned_main": {
+    "holds": false,
+    "detail": "max 0.0008333333333333328"
+  },
+  "learned_noL3_violate": {
+    "holds": true,
+    "detail": ""
+  },
+  "nested_sig_costlier_than_price_aware_L3_S3": {
+    "holds": true,
+    "detail": "diff 25.2, p 2.84e-14"
+  },
+  "nested_sig_costlier_than_lp_opf_L3_S3": {
+    "holds": true,
+    "detail": "diff 33.0, p 2.84e-14"
+  },
+  "nested_sig_cheaper_than_uncoordinated_S3": {
+    "holds": true,
+    "detail": "diff -286.4, p 2.84e-14"
+  },
+  "nested_sig_cheaper_all_learned_S3": {
+    "holds": true,
+    "detail": "['uncoordinated', 'uncoordinated+L3', 'tou', 'tou+L3', 'price_aware', 'price_aware+L3', 'lp_opf', 'lp_opf+L3', 'flat_ddpg', 'flat_ddpg+L3', 'ppo_lag', 'ppo_lag+L3', 'cpo', 'cpo+L3', 'hrl', 'hrl+L3']"
+  },
+  "abl_abl_no_prior_costlier_S3": {
+    "holds": true,
+    "detail": "696.5 vs 645.7"
+  },
+  "abl_abl_no_prior_cheaper_S3": {
+    "holds": false,
+    "detail": "696.5 vs 645.7"
+  },
+  "abl_abl_no_l1_costlier_S3": {
+    "holds": false,
+    "detail": "642.8 vs 645.7"
+  },
+  "abl_abl_no_l1_cheaper_S3": {
+    "holds": true,
+    "detail": "642.8 vs 645.7"
+  },
+  "abl_abl_flat_timescale_costlier_S3": {
+    "holds": true,
+    "detail": "651.2 vs 645.7"
+  },
+  "abl_abl_flat_timescale_cheaper_S3": {
+    "holds": false,
+    "detail": "651.2 vs 645.7"
+  },
+  "abl_abl_no_behavior_costlier_S3": {
+    "holds": false,
+    "detail": "639.4 vs 645.7"
+  },
+  "abl_abl_no_behavior_cheaper_S3": {
+    "holds": true,
+    "detail": "639.4 vs 645.7"
+  },
+  "abl_abl_no_l3_costlier_S3": {
+    "holds": true,
+    "detail": "648.5 vs 645.7"
+  },
+  "abl_abl_no_l3_cheaper_S3": {
+    "holds": false,
+    "detail": "648.5 vs 645.7"
+  },
+  "abl_abl_hourly_costlier_S3": {
+    "holds": true,
+    "detail": "647.1 vs 645.7"
+  },
+  "abl_abl_hourly_cheaper_S3": {
+    "holds": false,
+    "detail": "647.1 vs 645.7"
+  },
+  "abl_ablation_costlier_S3": {
+    "holds": false,
+    "detail": "645.7 vs 645.7"
+  },
+  "abl_ablation_cheaper_S3": {
+    "holds": true,
+    "detail": "645.7 vs 645.7"
+  },
+  "abl_abl_no_curriculum_costlier_S3": {
+    "holds": false,
+    "detail": "639.2 vs 645.7"
+  },
+  "abl_abl_no_curriculum_cheaper_S3": {
+    "holds": true,
+    "detail": "639.2 vs 645.7"
+  },
+  "abl_abl_no_guard_costlier_S3": {
+    "holds": true,
+    "detail": "651.2 vs 645.7"
+  },
+  "abl_abl_no_guard_cheaper_S3": {
+    "holds": false,
+    "detail": "651.2 vs 645.7"
+  },
+  "abl_abl_proportional_costlier_S3": {
+    "holds": true,
+    "detail": "660.8 vs 645.7"
+  },
+  "abl_abl_proportional_cheaper_S3": {
+    "holds": false,
+    "detail": "660.8 vs 645.7"
+  },
+  "abl_abl_no_prior_costlier_S5": {
+    "holds": true,
+    "detail": "865.5 vs 806.6"
+  },
+  "abl_abl_no_prior_cheaper_S5": {
+    "holds": false,
+    "detail": "865.5 vs 806.6"
+  },
+  "abl_abl_no_l1_costlier_S5": {
+    "holds": false,
+    "detail": "804.6 vs 806.6"
+  },
+  "abl_abl_no_l1_cheaper_S5": {
+    "holds": true,
+    "detail": "804.6 vs 806.6"
+  },
+  "abl_abl_flat_timescale_costlier_S5": {
+    "holds": true,
+    "detail": "812.8 vs 806.6"
+  },
+  "abl_abl_flat_timescale_cheaper_S5": {
+    "holds": false,
+    "detail": "812.8 vs 806.6"
+  },
+  "abl_abl_no_behavior_costlier_S5": {
+    "holds": false,
+    "detail": "800.0 vs 806.6"
+  },
+  "abl_abl_no_behavior_cheaper_S5": {
+    "holds": true,
+    "detail": "800.0 vs 806.6"
+  },
+  "abl_abl_no_l3_costlier_S5": {
+    "holds": true,
+    "detail": "810.5 vs 806.6"
+  },
+  "abl_abl_no_l3_cheaper_S5": {
+    "holds": false,
+    "detail": "810.5 vs 806.6"
+  },
+  "abl_abl_hourly_costlier_S5": {
+    "holds": true,
+    "detail": "809.6 vs 806.6"
+  },
+  "abl_abl_hourly_cheaper_S5": {
+    "holds": false,
+    "detail": "809.6 vs 806.6"
+  },
+  "abl_abl_no_curriculum_costlier_S5": {
+    "holds": false,
+    "detail": "797.3 vs 806.6"
+  },
+  "abl_abl_no_curriculum_cheaper_S5": {
+    "holds": true,
+    "detail": "797.3 vs 806.6"
+  },
+  "abl_abl_no_guard_costlier_S5": {
+    "holds": true,
+    "detail": "814.6 vs 806.6"
+  },
+  "abl_abl_no_guard_cheaper_S5": {
+    "holds": false,
+    "detail": "814.6 vs 806.6"
+  },
+  "abl_abl_proportional_costlier_S5": {
+    "holds": true,
+    "detail": "828.5 vs 806.6"
+  },
+  "abl_abl_proportional_cheaper_S5": {
+    "holds": false,
+    "detail": "828.5 vs 806.6"
+  },
+  "decomp_price_aware_L3_cheaper_than_plan_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_price_aware_L3_costlier_than_plan_S3": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_price_aware_L3_less_curt_than_plan_S3": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_price_aware_L3_less_unmet_than_plan_S3": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_price_aware_L3_more_unmet_than_plan_S3": {
+    "holds": true,
+    "detail": "26.4 vs 23.9"
+  },
+  "decomp_nested_planprice_cheaper_than_plan_S3": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_planprice_costlier_than_plan_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_planprice_less_curt_than_plan_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_planprice_less_unmet_than_plan_S3": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_planprice_more_unmet_than_plan_S3": {
+    "holds": true,
+    "detail": "27.4 vs 23.9"
+  },
+  "decomp_nested_flatprice_cheaper_than_plan_S3": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_flatprice_costlier_than_plan_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_flatprice_less_curt_than_plan_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_flatprice_less_unmet_than_plan_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_flatprice_more_unmet_than_plan_S3": {
+    "holds": false,
+    "detail": "19.4 vs 23.9"
+  },
+  "decomp_nested_cheaper_than_plan_S3": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_costlier_than_plan_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_less_curt_than_plan_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_less_unmet_than_plan_S3": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_more_unmet_than_plan_S3": {
+    "holds": true,
+    "detail": "25.7 vs 23.9"
+  },
+  "decomp_price_aware_L3_cheaper_than_plan_S7": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_price_aware_L3_costlier_than_plan_S7": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_price_aware_L3_less_curt_than_plan_S7": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_price_aware_L3_less_unmet_than_plan_S7": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_price_aware_L3_more_unmet_than_plan_S7": {
+    "holds": true,
+    "detail": "106.1 vs 37.0"
+  },
+  "decomp_nested_planprice_cheaper_than_plan_S7": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_planprice_costlier_than_plan_S7": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_planprice_less_curt_than_plan_S7": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_planprice_less_unmet_than_plan_S7": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_planprice_more_unmet_than_plan_S7": {
+    "holds": true,
+    "detail": "42.8 vs 37.0"
+  },
+  "decomp_nested_flatprice_cheaper_than_plan_S7": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_flatprice_costlier_than_plan_S7": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_flatprice_less_curt_than_plan_S7": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_flatprice_less_unmet_than_plan_S7": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_flatprice_more_unmet_than_plan_S7": {
+    "holds": false,
+    "detail": "30.1 vs 37.0"
+  },
+  "decomp_nested_cheaper_than_plan_S7": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_costlier_than_plan_S7": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_less_curt_than_plan_S7": {
+    "holds": true,
+    "detail": ""
+  },
+  "decomp_nested_less_unmet_than_plan_S7": {
+    "holds": false,
+    "detail": ""
+  },
+  "decomp_nested_more_unmet_than_plan_S7": {
+    "holds": true,
+    "detail": "38.2 vs 37.0"
+  },
+  "plan_less_unmet_than_pa_S7": {
+    "holds": true,
+    "detail": "37.0 vs 106.1"
+  },
+  "general_nested_zero_viol": {
+    "holds": true,
+    "detail": ""
+  },
+  "general_nested_between_pa_and_unc": {
+    "holds": true,
+    "detail": ""
+  },
+  "gen_caltech_sq_lowest_all": {
+    "holds": true,
+    "detail": "{\"uncoordinated\": {\"33-bus, residential\": 0.9996, \"69-bus, residential\": 0.9996, \"33-bus, ACN Caltech\": 0.9698, \"33-bus, ACN JPL\": 0.9969, \"33-bus, 2019 days\": 0.9996, \"141-bus, 960 EVs$^\\\\dagger$\": 0.9996}, \"price_aware+L3\": {\"33-bus, residential\": 0.9968, \"69-bus, residential\": 0.9967, \"33-bus, ACN Caltech\": 0.9674, \"33-bus, ACN JPL\": 0.994, \"33-bus, 2019 days\": 0.9971, \"141-bus, 960 EVs$^\\\\dagger$\": 0.9968}, \"lp_opf+L3\": {\"33-bus, residential\": 0.9923, \"69-bus, residential\": 0.9922, \"33-bus, ACN Caltech\": 0.948, \"33-bus, ACN JPL\": 0.9878, \"33-bus, 2019 days\": 0.993}, \"nested\": {\"33-bus, residential\": 0.9968, \"69-bus, residential\": 0.9972, \"33-bus, ACN Caltech\": 0.9704, \"33-bus, ACN JPL\": 0.9937, \"33-bus, 2019 days\": 0.9972, \"141-bus, 960 EVs$^\\\\dagger$\": 0.9967}}"
+  },
+  "sens_smaller_rating_more_curtailment": {
+    "holds": true,
+    "detail": "3.9 > 0.4 > 0.0"
+  },
+  "sens_cost_insensitive": {
+    "holds": true,
+    "detail": ""
+  },
+  "sens_zero_viol": {
+    "holds": true,
+    "detail": ""
+  },
+  "sens_larger_margin_more_activation": {
+    "holds": true,
+    "detail": ""
+  },
+  "abl_no_l3_violates_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "ablation_violates_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "abl_no_behavior_higher_sq_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "nested_less_curtailment_than_pa_S5": {
+    "holds": true,
+    "detail": "1.0 vs 3.1"
+  },
+  "nested_fewer_viol_than_pa_S5": {
+    "holds": false,
+    "detail": "0.000 vs 0.000"
+  },
+  "nested_higher_sq_than_pa_S5": {
+    "holds": true,
+    "detail": "0.9969 vs 0.9951"
+  },
+  "nested_cheaper_than_pa_S5": {
+    "holds": false,
+    "detail": "805.9 vs 772.8"
+  },
+  "pa_cheaper_than_nested_S5": {
+    "holds": true,
+    "detail": "772.8 vs 805.9"
+  },
+  "nested_less_unmet_than_pa_S5": {
+    "holds": true,
+    "detail": "31.2 vs 49.9"
+  },
+  "nested_less_curtailment_than_pa_S7": {
+    "holds": true,
+    "detail": "45.7 vs 139.4"
+  },
+  "nested_fewer_viol_than_pa_S7": {
+    "holds": true,
+    "detail": "0.012 vs 0.157"
+  },
+  "nested_higher_sq_than_pa_S7": {
+    "holds": true,
+    "detail": "0.9969 vs 0.9915"
+  },
+  "nested_cheaper_than_pa_S7": {
+    "holds": false,
+    "detail": "982.9 vs 940.4"
+  },
+  "pa_cheaper_than_nested_S7": {
+    "holds": true,
+    "detail": "940.4 vs 982.9"
+  },
+  "nested_less_unmet_than_pa_S7": {
+    "holds": true,
+    "detail": "38.2 vs 106.1"
+  },
+  "seed_std_nested_smallest_S3": {
+    "holds": true,
+    "detail": "{\"nested\": 3.12, \"flat_ddpg\": 53.66, \"ppo_lag\": 43.71, \"cpo\": 10.89, \"hrl\": 24.53}"
+  },
+  "abl_abl_no_prior_seed_separated_S3": {
+    "holds": true,
+    "detail": "[675.4, 725.3, 688.8] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_prior_seed_overlap_S3": {
+    "holds": false,
+    "detail": "[675.4, 725.3, 688.8] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_l1_seed_separated_S3": {
+    "holds": false,
+    "detail": "[645.0, 648.3, 635.1] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_l1_seed_overlap_S3": {
+    "holds": true,
+    "detail": "[645.0, 648.3, 635.1] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_flat_timescale_seed_separated_S3": {
+    "holds": false,
+    "detail": "[645.4, 658.1, 650.0] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_flat_timescale_seed_overlap_S3": {
+    "holds": true,
+    "detail": "[645.4, 658.1, 650.0] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_behavior_seed_separated_S3": {
+    "holds": true,
+    "detail": "[636.5, 637.9, 643.6] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_behavior_seed_overlap_S3": {
+    "holds": false,
+    "detail": "[636.5, 637.9, 643.6] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_l3_seed_separated_S3": {
+    "holds": false,
+    "detail": "[652.0, 646.1, 647.4] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_l3_seed_overlap_S3": {
+    "holds": true,
+    "detail": "[652.0, 646.1, 647.4] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_hourly_seed_separated_S3": {
+    "holds": false,
+    "detail": "[634.9, 649.3, 657.0] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_hourly_seed_overlap_S3": {
+    "holds": true,
+    "detail": "[634.9, 649.3, 657.0] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_ablation_seed_separated_S3": {
+    "holds": false,
+    "detail": "[644.7, 647.0, 645.4] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_ablation_seed_overlap_S3": {
+    "holds": true,
+    "detail": "[644.7, 647.0, 645.4] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_curriculum_seed_separated_S3": {
+    "holds": true,
+    "detail": "[638.8, 639.4, 639.6] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_curriculum_seed_overlap_S3": {
+    "holds": false,
+    "detail": "[638.8, 639.4, 639.6] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_guard_seed_separated_S3": {
+    "holds": false,
+    "detail": "[649.1, 658.1, 646.5] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_guard_seed_overlap_S3": {
+    "holds": true,
+    "detail": "[649.1, 658.1, 646.5] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_proportional_seed_separated_S3": {
+    "holds": false,
+    "detail": "[676.8, 659.5, 646.1] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_proportional_seed_overlap_S3": {
+    "holds": true,
+    "detail": "[676.8, 659.5, 646.1] vs [644.8, 647.0, 645.4]"
+  },
+  "abl_abl_no_prior_seed_separated_S5": {
+    "holds": true,
+    "detail": "[846.6, 894.0, 855.8] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_prior_seed_overlap_S5": {
+    "holds": false,
+    "detail": "[846.6, 894.0, 855.8] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_l1_seed_separated_S5": {
+    "holds": false,
+    "detail": "[806.5, 815.2, 792.2] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_l1_seed_overlap_S5": {
+    "holds": true,
+    "detail": "[806.5, 815.2, 792.2] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_flat_timescale_seed_separated_S5": {
+    "holds": false,
+    "detail": "[804.7, 820.5, 813.2] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_flat_timescale_seed_overlap_S5": {
+    "holds": true,
+    "detail": "[804.7, 820.5, 813.2] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_behavior_seed_separated_S5": {
+    "holds": true,
+    "detail": "[799.3, 800.8, 799.8] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_behavior_seed_overlap_S5": {
+    "holds": false,
+    "detail": "[799.3, 800.8, 799.8] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_l3_seed_separated_S5": {
+    "holds": false,
+    "detail": "[818.5, 806.9, 806.2] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_l3_seed_overlap_S5": {
+    "holds": true,
+    "detail": "[818.5, 806.9, 806.2] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_hourly_seed_separated_S5": {
+    "holds": false,
+    "detail": "[793.4, 812.9, 822.6] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_hourly_seed_overlap_S5": {
+    "holds": true,
+    "detail": "[793.4, 812.9, 822.6] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_curriculum_seed_separated_S5": {
+    "holds": true,
+    "detail": "[797.9, 798.7, 795.4] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_curriculum_seed_overlap_S5": {
+    "holds": false,
+    "detail": "[797.9, 798.7, 795.4] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_guard_seed_separated_S5": {
+    "holds": true,
+    "detail": "[814.5, 820.1, 809.1] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_no_guard_seed_overlap_S5": {
+    "holds": false,
+    "detail": "[814.5, 820.1, 809.1] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_proportional_seed_separated_S5": {
+    "holds": false,
+    "detail": "[854.1, 823.2, 808.1] vs [806.5, 809.0, 804.3]"
+  },
+  "abl_abl_proportional_seed_overlap_S5": {
+    "holds": true,
+    "detail": "[854.1, 823.2, 808.1] vs [806.5, 809.0, 804.3]"
+  },
+  "stats_l3_same_cost_significance": {
+    "holds": true,
+    "detail": ""
+  },
+  "nested_sq_sig_lower_only_unc_cpo_S3": {
+    "holds": true,
+    "detail": "['uncoordinated', 'uncoordinated+L3', 'cpo', 'cpo+L3']"
+  },
+  "s7_only_lp_zero_viol": {
+    "holds": true,
+    "detail": "{\"uncoordinated\": 8.999, \"tou\": 10.622, \"uncoordinated+L3\": 0.349, \"tou+L3\": 0.169, \"price_aware+L3\": 0.157, \"lp_opf+L3\": 0.0, \"nested\": 0.012}"
+  },
+  "gen_unc_zero_viol_acn_caltech": {
+    "holds": true,
+    "detail": ""
+  },
+  "gen_unc_viol_below_001_acn_caltech": {
+    "holds": true,
+    "detail": "0.0000"
+  },
+  "gen_pa_cheaper_than_lp_acn_caltech": {
+    "holds": false,
+    "detail": "121.3 vs 119.7"
+  },
+  "gen_unc_zero_viol_acn_jpl": {
+    "holds": false,
+    "detail": ""
+  },
+  "gen_unc_viol_below_001_acn_jpl": {
+    "holds": true,
+    "detail": "0.0042"
+  },
+  "gen_pa_cheaper_than_lp_acn_jpl": {
+    "holds": true,
+    "detail": "194.1 vs 197.1"
+  },
+  "tune_llf_selected": {
+    "holds": true,
+    "detail": "{\"A\": 1974.1363492813307, \"B\": 2036.70985059858, \"C\": 2017.5300445895937, \"D\": 2114.8090219757505}"
+  },
+  "tune_plan_cheaper_S3": {
+    "holds": true,
+    "detail": "{\"B\": -0.4222916577496516, \"C\": -1.2717763056105724, \"D\": -0.8236698049857938}"
+  },
+  "tune_plan_more_unmet": {
+    "holds": true,
+    "detail": "{\"S3\": {\"B\": 38.66351821761078, \"C\": 23.997465060699994, \"D\": 88.98715601897126}, \"S7\": {\"B\": 59.401499060114915, \"C\": 39.49676920240319, \"D\": 102.54907052118338}}"
+  },
+  "nested_lower_peak_feeder_than_unc_pa_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "tou_highest_peak_ev_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "hrl_lowest_peak_feeder_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "tou_l3_most_pf_S3": {
+    "holds": true,
+    "detail": ""
+  },
+  "agg_buses_span_impedance_ieee33": {
+    "holds": true,
+    "detail": "[2.56, 6.91, 14.35, 3.48, 6.13] of max 14.35 ohm"
+  },
+  "agg_buses_span_impedance_ieee69": {
+    "holds": true,
+    "detail": "[1.04, 7.66, 5.22, 1.01, 5.87] of max 9.51 ohm"
+  },
+  "transformer_limit_binds_largest_agg": {
+    "holds": true,
+    "detail": ""
+  },
+  "pa_within_two_pct_of_lp_S3": {
+    "holds": true,
+    "detail": "1.28"
+  },
+  "pv_unc_violates": {
+    "holds": true,
+    "detail": "3.668"
+  },
+  "pv_nested_zero_viol": {
+    "holds": true,
+    "detail": "0.0000"
+  },
+  "pv_l3_zero_viol_rules": {
+    "holds": true,
+    "detail": "{\"uncoordinated+L3\": 0.0, \"tou+L3\": 0.0, \"price_aware+L3\": 0.0, \"lp_opf+L3\": 0.0}"
+  },
+  "pv_nested_between_pa_and_unc": {
+    "holds": true,
+    "detail": ""
+  },
+  "pv_noev_zero_viol": {
+    "holds": true,
+    "detail": ""
+  },
+  "pv_no_overvoltage": {
+    "holds": true,
+    "detail": "1.0406"
+  },
+  "pv_unc_viol_close_to_S3": {
+    "holds": true,
+    "detail": "3.67 vs 3.99"
+  },
+  "abl_hourly_violates_S3": {
+    "holds": true,
+    "detail": "0.233"
+  },
+  "abl_hourly_more_viol_than_no_l3_S3": {
+    "holds": true,
+    "detail": "0.233 vs 0.225"
+  },
+  "abl_hourly_lower_sq_S3": {
+    "holds": true,
+    "detail": "0.9827 vs 0.9968"
+  },
+  "abl_hourly_violates_S5": {
+    "holds": true,
+    "detail": "1.209"
+  },
+  "abl_hourly_more_viol_than_no_l3_S5": {
+    "holds": true,
+    "detail": "1.209 vs 0.709"
+  },
+  "abl_hourly_lower_sq_S5": {
+    "holds": true,
+    "detail": "0.9827 vs 0.9971"
+  },
+  "large_unc_violates": {
+    "holds": true,
+    "detail": ""
+  },
+  "large_nested_zero_viol": {
+    "holds": true,
+    "detail": "0.0000"
+  },
+  "large_l3_zero_viol_rules": {
+    "holds": true,
+    "detail": ""
+  },
+  "large_nested_between_pa_and_unc": {
+    "holds": true,
+    "detail": ""
+  },
+  "large_lp_ten_times_slower": {
+    "holds": true,
+    "detail": "367 s vs 20 s per day"
+  },
+  "l3_q_only_within_limit": {
+    "holds": true,
+    "detail": "{\"nested__S3\": 6, \"nested__S5\": 6, \"nested__S7\": 7, \"uncoordinated+L3__S3\": 6, \"uncoordinated+L3__S7\": 8}"
+  },
+  "l3_total_within_limit": {
+    "holds": true,
+    "detail": "{\"nested__S3\": 9, \"nested__S5\": 11, \"nested__S7\": 20, \"uncoordinated+L3__S3\": 9, \"uncoordinated+L3__S7\": 20}"
+  },
+  "l3_limit_reached_only_stress": {
+    "holds": true,
+    "detail": ""
+  },
+  "l3_restored_all_nominal": {
+    "holds": true,
+    "detail": "{\"nested__S3\": 100.0, \"nested__S5\": 100.0, \"nested__S7\": 99.06542056074767, \"uncoordinated+L3__S3\": 100.0, \"uncoordinated+L3__S7\": 95.59158515342355}"
+  },
+  "profile_unc_l3_keeps_floor": {
+    "holds": true,
+    "detail": "0.9510"
+  },
+  "profile_unc_l3_no_curtailment": {
+    "holds": true,
+    "detail": ""
+  },
+  "profile_unc_violates": {
+    "holds": true,
+    "detail": ""
+  },
+  "profile_coordinated_no_l3": {
+    "holds": true,
+    "detail": ""
+  },
+  "profile_coordinated_above_floor": {
+    "holds": true,
+    "detail": ""
+  },
+  "profile_nested_peak_off_price_peak": {
+    "holds": true,
+    "detail": ""
+  }
+}

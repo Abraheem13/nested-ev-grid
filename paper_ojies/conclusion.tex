@@ -1,0 +1,26 @@
+We presented a nested EV charging controller with 60-min pricing, 15-min
+plan-residual dispatch and 60-s reactive voltage correction. On two IEEE
+feeders with real price, load and session data, it kept every bus at or above
+the lower voltage limit without base-load deviation, up to \GPenSFive\%
+penetration on the 33-bus feeder and at \GPenSThree\% in the other
+settings,% claim: nested_zero_viol_nominal
+% claim: general_nested_zero_viol
+\ including rooftop PV generation with forecast error% claim: pv_nested_zero_viol
+\ and, without retraining, a 141-bus feeder with \GLargeFactorWord{} times the
+aggregators and vehicles,% claim: large_nested_zero_viol
+\ and was the cheapest learned controller.% claim: nested_cheapest_learned_main
+\ A price-aware heuristic remained cheaper at nominal load.% claim: pa_cheaper_than_nested_all_main
+\ Under stress beyond the chargers' reactive capability, the controller
+curtailed and left undelivered far less energy than the heuristic.% claim: nested_less_curtailment_than_pa_S7
+% claim: nested_less_unmet_than_pa_S7
+\ The voltage layer removed the violations of every coordinator we attached it
+to, up to \GPenSFive\% penetration without base-load deviation, at an
+energy-cost change of at most \GLThreeCostChangeMax\%,% claim: l3_negligible_cost_main
+% claim: l3_zero_viol_rules_nominal
+% claim: l3_zero_viol_learned_nominal
+\ so it belongs in every comparison.
+
+Future work should extend the feeder model to unbalanced three-phase networks
+with secondary circuits, learn under uncertain departures and needs, calibrate
+the acceptance model with recorded driver responses and validate the voltage
+layer in hardware-in-the-loop or field trials.

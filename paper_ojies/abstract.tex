@@ -1,0 +1,29 @@
+% OJ-IES: one paragraph, 150--250 words, no abbreviations, references or
+% displayed equations. Numbers are macros from generated/numbers.tex.
+\begin{abstract}
+Residential electric-vehicle charging concentrates in the evening, when
+energy is expensive and feeder voltages are lowest. Prices change hourly, the
+plugged-in fleet every few minutes and bus voltages with every change in load,
+yet most learned charging coordinators act at a single rate. We propose a
+nested controller with one level per timescale. Proximal policy optimization
+sets an hourly retail price corridor. A shared
+deep deterministic policy gradient agent dispatches every 15 minutes as a
+learned correction to a deadline-aware cheapest-slot plan, and
+least-laxity-first allocation keeps every dispatch within charger and
+transformer ratings. A non-learned layer corrects voltage every 60 seconds
+with charger reactive power bounded by the inverter rating. The controller is
+evaluated with alternating-current power flow on the IEEE 33-bus and 69-bus
+feeders, using real day-ahead prices and household loads, a synthetic
+residential fleet and recorded workplace sessions, over
+\GEvalDays{} held-out days. At \GPenSThree\% penetration it costs
+\GSavingNestedUncSThree\% less than uncoordinated charging and keeps every
+medium-voltage bus above the lower voltage limit. It is the cheapest learned controller but
+costs \GGapNestedPaSThree\% more than a price-aware heuristic. Ablations
+attribute the cost savings to the planning prior and the absence of
+violations to the voltage layer. Attached to any baseline, the voltage layer
+removes all violations up to \GPenSFive\% penetration, provided that the
+household load alone keeps every bus voltage above the lower limit. The
+controller also causes no violations with rooftop solar generation under
+forecast error and, without retraining, on a 141-bus feeder with four times
+the fleet.
+\end{abstract}
