@@ -15,6 +15,18 @@ Why it is not "ready":
 
 The formatting and editorial work is done. Every remaining blocker needs the authors' data, decisions or new experiments.
 
+
+## Update (final package)
+
+- **Authors:** three (Rashid, Iradat, Iqbal), matching the authors' final version (`main_86.pdf`, word-for-word the same as the audited source). Biographies reduced to three.
+- **ORCID:** left to the submission portal, as the authors instructed.
+- **Funding:** none, so no funding footnote or acknowledgment.
+- **Reference [27]:** access date added, "Accessed: Nov. 16, 2026".
+- **Reference [23]:** the month was dropped. The volume and article number are confirmed only by a secondary citation; the publisher record was still not found by search.
+- **Class file:** template-selector.ieee.org was added to the allowed hosts, but its firewall rejects automated browsers, and no untouched public copy exists. The restored class is used; it has the same commands as the official one.
+- **LaTeX package:** one flattened `main.tex`, with every number written in and every table inlined, plus `ieeeojies.cls`, `logo.pdf` and the five figures. Its rendered text is identical, page by page, to the modular build. 11 pages, abstract 249 words, 0 errors.
+- **Repository:** `README.md` and `CITATION.cff` removed at the authors' request. They listed a different author set and journal.
+
 ---
 
 ## 1. Scope of this audit and its limits (read first)
